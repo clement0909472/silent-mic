@@ -12,14 +12,14 @@
   },
   "manchon": {
     "plaque_mm": 10.0,
-    "quantite": 1,
-    "aire_mm2": 2261,
+    "quantite": 2,
+    "aire_mm2": 1130,
     "volume_cm3": 22.6,
     "gabarit_mm": [
-      139.0,
+      69.5,
       73.3
     ],
-    "note": "plaque de 10 mm, bord court (rayon interieur) vers le joint, raccord en bas (6 h)",
+    "note": "plaque de 10 mm, deux moities identiques (retourner la seconde), bord court (rayon interieur) vers le joint, raccords en bas (6 h) et en haut (12 h)",
     "developpement": {
       "rayons_developpes_mm": [
         57.9,

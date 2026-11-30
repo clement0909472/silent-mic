@@ -5,7 +5,7 @@
 Pour chaque piece de mousse ouverte : un gabarit imprimable (plaque de 1.2 mm au contour exact,
 nom grave) a poser sur la plaque de mousse pour guider la lame, et le meme contour en SVG a
 l'echelle 1 avec une barre de controle de 50 mm. Le manchon avant, qui tapisse une paroi conique,
-est livre en bande developpee a plat (secteur d'anneau).
+est livre en bande developpee a plat (secteur d'anneau), en demi-bande a couper deux fois.
 
 Usage : cad/guarded.sh -m 6 -t 600 .venv/bin/python cad/foam_templates.py
 """
@@ -116,15 +116,17 @@ def sleeve_piece():
         f += 1 / steps
     inner.append(pt(rho0, 1 - f_gap0))
     outer = [pt(rho1, 1 - f_gap1 - i * (1 - 2 * f_gap1) / steps) for i in range(steps + 1)]
-    # nom : au milieu du plus grand intervalle libre entre encoches, tangent a la bande
-    fs = sorted(f % 1.0 for f in (frac(a0, b0, math.radians(t)) for t in g.SCREW_T_DEG))
-    gaps = [(b - a, (a + b) / 2) for a, b in zip(fs, fs[1:]) if a > f_gap0 and b < 1 - f_gap0]
-    fl = max(gaps)[1]
-    lx, ly = pt((rho0 + rho1) / 2, fl)
-    label_at = (lx, ly, math.degrees(theta * (fl - 0.5)), 4.0)
+    # moitie de bande, de 6 h a 12 h (x < 0) : la bande entiere (139 mm) ne tient pas dans une eponge de 117 mm. La bande
+    # est symetrique en x, donc l'autre moitie est la meme retournee : un seul gabarit, a couper deux fois
+    half = [p for p in inner if p[0] < 0] + [(0.0, -rho0), (0.0, -rho1)] + [p for p in outer if p[0] < 0]
+    mirror = [(-x, y) for x, y in inner + outer if x > 0]
+    assert abs(area(half) * 2 - area(inner + outer)) < 0.01 * area(inner + outer), "moitie de manchon"
+    assert abs(sum(-x for x, _ in mirror) - sum(-x for x, _ in inner + outer if x < 0)) < 0.5 * len(mirror), "manchon non symetrique"
+    lx, ly = pt((rho0 + rho1) / 2, 0.25)
+    half_label = (lx, ly, math.degrees(theta * (0.25 - 0.5)), 4.0)
     info = {"rayons_developpes_mm": [round(rho0, 1), round(rho1, 1)], "angle_deg": round(math.degrees(theta), 1),
             "hauteur_bande_mm": round(slant, 1), "encoches": 2 * len(g.SCREW_T_DEG), "encoche_mm": [round(n_w, 1), round(n_h, 1)]}
-    return inner + outer, info, label_at
+    return half, info, half_label
 
 
 def area(points):
@@ -177,7 +179,7 @@ def main():
         # nom grave dans le haut de la piece : l'encoche du micro occupe le centre
         ("fond", disc_piece(), "x2", 10.0, 2, "plaque de 10 mm, deux couches identiques, encoche du micro vers le bas (6 h)",
          (0.0, 0.55 * g.disc_layer_shape()[1], 0.0, 5.0)),
-        ("manchon", sleeve_pts, "", 10.0, 1, "plaque de 10 mm, bord court (rayon interieur) vers le joint, raccord en bas (6 h)", sleeve_label),
+        ("manchon", sleeve_pts, "x2", 10.0, 2, "plaque de 10 mm, deux moities identiques (retourner la seconde), bord court (rayon interieur) vers le joint, raccords en bas (6 h) et en haut (12 h)", sleeve_label),
     ]
     report = {}
     for name, pts, sub, thick, qty, note, at in pieces:

@@ -44,6 +44,9 @@ PLATES = [
     # eprouvettes du joint (27 nov. 2026, inquietude de Clement sur l'ecrou) : logement d'ecrou, rondelle et membrane de la
     # coque (meme cp.screw_hole_rear, joint en haut comme la coque), puits de tete du capot ; a serrer avant d'imprimer la coque
     ("7 Eprouvettes du joint (ecrous, rondelles)", [str(OUT / "coupons" / f"joint-coupon-{n}.stl") for n in ("rear", "front")], 1, SOLID | ON_PLATE, None),
+    # patrons de decoupe (Clement, 30 nov. 2026) : joint mousse du plan de joint (cad/gabarit_joint.py), fond et
+    # demi-manchon en melamine (cad/foam_templates.py), poses sur la mousse et suivis au cutter
+    ("8 Patrons de decoupe (joint, mousses)", [str(OUT / "coupons" / "gabarit-joint.stl")] + [str(OUT / "foam" / f"gabarit-{n}.stl") for n in ("fond", "manchon")], 1, {}, None),
 ]
 
 
