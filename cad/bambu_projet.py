@@ -47,6 +47,9 @@ PLATES = [
     # patrons de decoupe (Clement, 30 nov. 2026) : joint mousse du plan de joint (cad/gabarit_joint.py), fond et
     # demi-manchon en melamine (cad/foam_templates.py), poses sur la mousse et suivis au cutter
     ("8 Patrons de decoupe (joint, mousses)", [str(OUT / "coupons" / "gabarit-joint.stl")] + [str(OUT / "foam" / f"gabarit-{n}.stl") for n in ("fond", "manchon")], 1, {}, None),
+    # eprouvette de la sortie (8 dec. 2026, sifflement des 5 goulottes) : la goulotte unique dans un quart de coque, dans
+    # le sens de la coque ; on y juge le pont de la levre haute et on souffle par le conduit avant de reimprimer la coque
+    ("9 Eprouvette de sortie (souffle)", str(OUT / "coupons" / "eprouvette-sortie.stl"), 1, SOLID, None),
 ]
 
 

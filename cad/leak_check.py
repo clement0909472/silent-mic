@@ -4,11 +4,11 @@
 
 Les STL d'impression sont remis en position de montage et decoupes en voxels de 0.25 mm.
 On "inonde" ensuite l'air de la chambre : il doit rejoindre l'exterieur, et seulement par l'entree
-du conduit, un tour complet, puis les 4 ouvertures de sortie en pente. Pour les passages, un voxel compte comme
+du conduit, un tour complet, puis l'ouverture de sortie en pente. Pour les passages, un voxel compte comme
 plein des qu'un de ses 8 sous-voxels l'est : une peau de plastique de 0.13 mm en travers d'une fente est vue
 (le 20 nov. 2026, fentes et entree etaient fermees par 0.2 a 0.9 mm de plastique, sans alerte).
 
-    cad/guarded.sh -m 4 -t 900 .venv/bin/python cad/leak_check.py [--figure docs/img/v3-etancheite.png]
+    cad/guarded.sh -m 6 -t 900 .venv/bin/python cad/leak_check.py [--figure docs/img/v3-etancheite.png]
 
 Le meme decoupage sert au controle acoustique : un ecoulement potentiel chambre -> exterieur est resolu
 dans l'air des pieces imprimees. Sa conductivite K (mm) donne la masse acoustique de l'event, rho / K, le
@@ -324,7 +324,7 @@ def figure(path, mat, lab, axes, res):
         a.set_xlabel("arrière  <-  axe du corps (mm)  ->  visage")
         a.set_yticks([])
 
-    side(ax[0], -10.0, "Coupe verticale dans une ouverture de sortie (x = -10 mm)")
+    side(ax[0], -10.0, "Coupe verticale dans l'ouverture de sortie (x = -10 mm)")
     side(ax[1], 0.0, "Coupe verticale au milieu (x = 0) : barrage, baie, prise USB-C")
     k = np.abs(ZC + 12.0).argmin()
     ax[2].imshow(cat(mat[k], lab[k]), origin="lower", extent=(XC[0], XC[-1], YC[0], YC[-1]), cmap=cmap, vmin=0, vmax=7, interpolation="nearest")
@@ -386,7 +386,7 @@ def main():
         bad.append("masse acoustique de l'event : le modele 1D ne decrit pas les pieces imprimees")
     if not 0.94 <= res["volume_chambre_cm3"] / res["volume_chambre_modele_1d_cm3"] <= 1.06:
         bad.append("volume de la chambre : le modele 1D ne decrit pas les pieces imprimees")
-    if res["sortie_ouvertures"] != 5 or res["sortie_section_droite_min_mm2"] < 52 or res["entree_surface_mm2"] < 43 or not 38 <= res["conduit_section_mm2"] <= 46:
+    if res["sortie_ouvertures"] != 1 or res["sortie_section_droite_min_mm2"] < 52 or res["entree_surface_mm2"] < 43 or not 38 <= res["conduit_section_mm2"] <= 46:
         bad.append("sections")
     if bad:
         raise SystemExit("ECHEC : " + ", ".join(bad))

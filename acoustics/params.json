@@ -114,21 +114,21 @@
             "type": "duct",
             "width": 10.92,
             "height": 3.86,
-            "length": 155.5,
-            "_doc": "longueur equivalente calee sur l'ecoulement potentiel dans les pieces imprimees (cad/leak_check.py, conductivite 0.2517 mm) ; trajet de l'entree au centre de la sortie : 164.4 mm ; section 42.17 mm2 (3,86 mm de large, decale vers l'exterieur le 25 nov. 2026)",
+            "length": 177.7,
+            "_doc": "longueur equivalente calee sur l'ecoulement potentiel dans les pieces imprimees (cad/leak_check.py, conductivite 0.2202 mm) ; trajet de l'entree au centre de la sortie : 176.9 mm ; section 42.17 mm2 (3,86 mm de large, decale vers l'exterieur le 25 nov. 2026)",
             "minor_k": 1.5
           },
           {
             "type": "duct",
-            "width": 7.8,
-            "height": 1.59,
-            "length": 6.48,
-            "count": 5,
+            "width": 18.57,
+            "height": 3.01,
+            "length": 7.95,
+            "count": 1,
             "minor_k": 1.5,
-            "_doc": "5 goulottes etroites de sortie a 52 deg, en ligne fine (26 nov. 2026 ; pente contre les miettes, appareil pose debout) : section droite 1.59 mm, bouts arrondis, 62.0 mm2 en tout, longueur sur l'axe 6.48 mm ; ouverture a la peau 124.2 mm2"
+            "_doc": "goulotte unique de sortie a 52 deg, contre le barrage (8 dec. 2026 : les 5 goulottes sifflaient en parole normale) : section droite 3.01 mm, bouts arrondis, 55.9 mm2, longueur sur l'axe 7.95 mm ; ouverture a la peau 102.7 mm2"
           }
         ],
-        "outlet_area_mm2": 62.0
+        "outlet_area_mm2": 55.9
       },
       "seal": {
         "_cushion": "coussin Brainwavz mesure par Clement le 23 nov. 2026 : 108 x 81, ouverture 72,6 x 48,5, 28 mm, environ 15 mm comprime ; paroi souple exposee = integrale sur le perimetre de l'ouverture de (15 mm comprime - hauteur locale du col), 961 mm2 avec le col de 10 mm ; depuis le 24 nov. 2026, assise R53 et col de 20 mm au-dessus d'elle partout (cp.BODY_SEAT) : le col depasse partout le coussin comprime, plus de paroi souple exposee ; raideur laissee a la valeur du superviseur",

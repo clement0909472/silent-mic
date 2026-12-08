@@ -127,8 +127,14 @@ INLET_Z = DUCT_BOTTOM + 4.5  # repere de hauteur de l'entree (debut du controle 
 # Ligne fine (Clement, 26 nov. 2026 : les 4 goulottes de toute la largeur du conduit faisaient de gros trous de 6 a 7 mm
 # de haut) : 5 goulottes etroites, 2.6 mm de haut a la peau, alignees de 6 h a 9 h, au ras du bord du conduit. Section
 # droite d'environ 60 mm2 au lieu de 114 : 3 m/s a 0,2 L/s ; le conduit (42 mm2) garde la masse acoustique.
-OUTLET_LEN, OUTLET_RIB, OUTLET_COUNT = 8.2, 1.2, 5
-OUTLET_W = 1.6  # largeur horizontale de la goulotte au plancher du conduit, cote peau (hors OUTLET_WIDEN)
+# Ouverture unique (Clement, 8 dec. 2026, premier montage) : les 5 goulottes sifflaient en parole normale ; 4 bouchees
+# au doigt, le sifflement disparait presque alors que l'air va 5 fois plus vite dans la derniere : la vitesse n'est pas
+# la cause, ce sont les nervures que l'air du conduit longe et la finesse des fentes. Une seule goulotte, contre le
+# barrage (tout l'air y tourne, plus rien ne passe devant une ouverture), 1.9 fois plus epaisse. Section droite de
+# 56 mm2 au lieu de 62 : 3.6 m/s a 0,2 L/s. Pas plus longue : la levre du haut s'imprime en pont de 17 mm le long d'une
+# peau courbe (fleche 0.8 mm, 1.3 mm pour 24 mm de long), a juger sur l'eprouvette (outlet_coupon) avant la coque.
+OUTLET_LEN, OUTLET_RIB, OUTLET_COUNT = 20.5, 1.2, 1
+OUTLET_W = 3.4  # largeur horizontale de la goulotte au plancher du conduit, cote peau (hors OUTLET_WIDEN)
 OUTLET_NOSE = 0.5
 # goulotte elargie de 0.2 mm de chaque cote : ses faces croisent franchement les parois du conduit (aretes communes au
 # plancher, la coque n'etait plus un solide valide avec le conduit a 3.15 mm)
@@ -480,6 +486,16 @@ def temoin_pieces(front):
     centrage par les pentes et le jeu, et on le demonte et remonte plusieurs fois."""
     return {"capot": front.intersect(box(-80, 80, -80, 80, Z_SEAT - 1.6, Z_SEAT + 5.0)),
             "col": col_piece().intersect(box(-80, 80, -80, 80, 0.0, col_diamond_pocket_depth() + 0.6)).cut(eprism(*(o + 2.0 for o in SEAT_OPENING), -1.0, 10.0))}
+
+
+def outlet_coupon(rear):
+    """Eprouvette de la sortie (8 dec. 2026) : le quart de coque de 6 h a 9 h, avec la goulotte unique, la paroi du
+    barrage et 35 mm de conduit en amont, decoupe dans la vraie coque et imprime dans le meme sens. On y juge le pont
+    de la levre haute, puis on souffle par la section du conduit, a 9 h : sifflement ou non, avant les 3 h 24 de la coque."""
+    z_floor = DUCT_BOTTOM - STEEP * chute_edges()[1]  # plancher de la goulotte a la peau
+    # coupe a 0.1 mm du tunnel des fils (au centre du barrage) et sous la feuillure de l'anneau
+    cut = rear.intersect(box(-80, -1.7, -80, 0, z_floor - 3.0, -RING_H - 0.1))
+    return wp(max(cut.solids().vals(), key=lambda q: q.Volume()))  # sans le morceau interieur isole que la boite prend aussi
 
 
 def seat_corbel():
@@ -1486,6 +1502,12 @@ def export():
         cq.exporters.export(lay, str(cdir / f"temoin-diamant-{n}.stl"), tolerance=LIN_TOL, angularTolerance=ANG_TOL)
         cp.clean_stl(cdir / f"temoin-diamant-{n}.stl")
     m["temoin_diamant_cm3"] = {n: round(vol(p) / 1000, 2) for n, p in temoin.items()}
+    coupon = outlet_coupon(rear.union(membranes["rear"]))  # membranes d'ecrou comme la coque imprimee
+    assert coupon.val().isValid() and coupon.solids().size() == 1, "eprouvette de sortie"
+    cb = coupon.val().BoundingBox()
+    cq.exporters.export(coupon.translate((0, 0, -cb.zmin)), str(cdir / "eprouvette-sortie.stl"), tolerance=LIN_TOL, angularTolerance=ANG_TOL)
+    cp.clean_stl(cdir / "eprouvette-sortie.stl")
+    m["eprouvette_sortie"] = {"cm3": round(vol(coupon) / 1000, 2), "mm": [round(v, 1) for v in (cb.xlen, cb.ylen, cb.zlen)]}
     # corps de reference : meme controle de relecture (joint, filament LED et fond de mousse passent en NURBS)
     with tempfile.TemporaryDirectory() as tmp:
         ref_written = {n: cp.export_step(p, Path(tmp) / f"{n}.step") for n, p in refs.items()}

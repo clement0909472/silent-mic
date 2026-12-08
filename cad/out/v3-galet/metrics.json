@@ -31,17 +31,17 @@
     "section_mm2": 42.17,
     "lap_mm": 202.3,
     "channel_dam_to_dam_mm": 192.9,
-    "inlet_to_first_outlet_mm": 183.0,
-    "inlet_to_outlet_centroid_mm": 164.4,
+    "inlet_to_first_outlet_mm": 176.9,
+    "inlet_to_outlet_centroid_mm": 176.9,
     "inlet_area_mm2": 48.8,
-    "outlet_count": 5,
-    "outlet_floor_opening_mm2": 78.2,
-    "outlet_min_section_mm2": 62.0,
-    "outlet_path_mm": 6.48,
+    "outlet_count": 1,
+    "outlet_floor_opening_mm2": 70.6,
+    "outlet_min_section_mm2": 55.9,
+    "outlet_path_mm": 7.95,
     "dam_mm": 9.4,
     "wall_openings_mm2": {
-      "sortie_a_la_peau": 124.2,
-      "sortie_au_plancher_du_conduit": 78.2,
+      "sortie_a_la_peau": 102.7,
+      "sortie_au_plancher_du_conduit": 70.6,
       "entree_a_la_paroi_du_conduit": 48.9,
       "entree_a_la_paroi_de_la_chambre": 48.9
     }
@@ -50,7 +50,7 @@
     "cavity_to_outside": 3.0,
     "duct_to_outside": 3.0,
     "duct_to_cavity": 3.75,
-    "outlet_to_cavity": 5.47
+    "outlet_to_cavity": 3.67
   },
   "mic": {
     "centre": [
@@ -257,12 +257,18 @@
     "ring_petg": 1.5,
     "total": 244.3
   },
-  "warn": [
-    "longueur entree -> centre de la sortie 164.4 mm < 175 (canal barrage a barrage 192.9)"
-  ],
+  "warn": [],
   "fail": [],
   "temoin_diamant_cm3": {
     "capot": 3.79,
     "col": 7.72
+  },
+  "eprouvette_sortie": {
+    "cm3": 9.99,
+    "mm": [
+      40.3,
+      33.0,
+      26.4
+    ]
   }
 }
