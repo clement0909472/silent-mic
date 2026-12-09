@@ -94,6 +94,8 @@ La courbe n'a pas de coude : chaque 2 mm² retirés donnent environ 0,5 dB(A) po
 la cible v3 (50 Pa au plus à 0,2 L/s) s'atteint à 40 mm² ; 42 mm² garde une marge de 3 Pa. L'effort à l'expiration
 (200 Pa) est le point à vérifier au premier essai porté : s'il gêne, 48 mm² rend 36 Pa pour 1,3 dB(A).
 
+**Depuis le 9 déc. 2026 : 28 mm²** (conduit de 2,5 mm). Au premier essai porté, l'effort ne gêne pas du tout, Clément souffle à pleins poumons : voir `docs/v3-impression.md`, « Conduit resserré à 2,5 mm ».
+
 ## Tenue des vissages et parois de la chambre (26 nov. 2026)
 
 Statique linéaire 3D, openCFS et tétraèdres quadratiques gmsh : `mechanics/fem/run.py` (`--selfcheck`, `--col`, `--boss`, `--shell`, `--post` pour relire un calcul). PLA plein isotrope (E = 3,5 GPa, ν = 0,36), écrous M3 en acier collés au seul plafond de leur logement. Validation : console sous charge répartie, flèche à 1,4 % et contrainte à 1,9 % de la théorie. Le PLA imprimé tient moins entre couches que dans leur plan : seuils de 15 à 25 MPa entre couches et de 40 à 50 MPa dans le plan (fourchettes de fiches, non mesurées sur nos pièces). Contraintes lues au 99e centile autour de chaque vis, pour écarter les pointes des angles vifs (singularités du modèle, émoussées dans une vraie pièce). Solveur : gradient conjugué natif d'openCFS (CHOLMOD dépasse 8 Go au-delà d'environ 100 000 tétraèdres quadratiques ; LIS, PETSc et Pardiso ne sont pas compilés), 5 à 30 minutes par calcul.

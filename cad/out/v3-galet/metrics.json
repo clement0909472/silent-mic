@@ -28,19 +28,19 @@
     "z": -5.7
   },
   "duct": {
-    "section_mm2": 42.17,
-    "lap_mm": 202.3,
-    "channel_dam_to_dam_mm": 192.9,
-    "inlet_to_first_outlet_mm": 176.9,
-    "inlet_to_outlet_centroid_mm": 176.9,
+    "section_mm2": 28.52,
+    "lap_mm": 206.5,
+    "channel_dam_to_dam_mm": 197.1,
+    "inlet_to_first_outlet_mm": 181.2,
+    "inlet_to_outlet_centroid_mm": 181.2,
     "inlet_area_mm2": 48.8,
     "outlet_count": 1,
     "outlet_floor_opening_mm2": 70.6,
-    "outlet_min_section_mm2": 55.9,
+    "outlet_min_section_mm2": 56.0,
     "outlet_path_mm": 7.95,
     "dam_mm": 9.4,
     "wall_openings_mm2": {
-      "sortie_a_la_peau": 102.7,
+      "sortie_a_la_peau": 102.8,
       "sortie_au_plancher_du_conduit": 70.6,
       "entree_a_la_paroi_du_conduit": 48.9,
       "entree_a_la_paroi_de_la_chambre": 48.9
@@ -49,7 +49,7 @@
   "min_wall_mm": {
     "cavity_to_outside": 3.0,
     "duct_to_outside": 3.0,
-    "duct_to_cavity": 3.75,
+    "duct_to_cavity": 5.11,
     "outlet_to_cavity": 3.67
   },
   "mic": {
@@ -121,7 +121,7 @@
     "capot_vers_rainure": 0.97,
     "capot_col_vers_exterieur": 1.17,
     "coque_vers_exterieur": 5.6,
-    "coque_vers_conduit": 4.89,
+    "coque_vers_conduit": 5.51,
     "trappe_vers_exterieur": 4.66,
     "trappe_vers_chambre": 5.0
   },
@@ -251,11 +251,11 @@
   "flat_faces_note": "plans > 35 mm : appui du coussin (couvert par le coussin, voulu plat) et face arriere du dos (maquette)",
   "mass_g_solid_pla": {
     "front": 51.6,
-    "rear": 100.1,
+    "rear": 103.1,
     "cover": 15.1,
     "assise-col": 76.0,
     "ring_petg": 1.5,
-    "total": 244.3
+    "total": 247.3
   },
   "warn": [],
   "fail": [],
@@ -264,7 +264,7 @@
     "col": 7.72
   },
   "eprouvette_sortie": {
-    "cm3": 9.99,
+    "cm3": 10.56,
     "mm": [
       40.3,
       33.0,
