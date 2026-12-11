@@ -94,6 +94,21 @@ La courbe n'a pas de coude : chaque 2 mm² retirés donnent environ 0,5 dB(A) po
 la cible v3 (50 Pa au plus à 0,2 L/s) s'atteint à 40 mm² ; 42 mm² garde une marge de 3 Pa. L'effort à l'expiration
 (200 Pa) est le point à vérifier au premier essai porté : s'il gêne, 48 mm² rend 36 Pa pour 1,3 dB(A).
 
+### Effort à la limite : évent à deux tours, conduit élargi ou bouts évasés (11 déc. 2026)
+
+Essais à l'usage de Clément : la résistance en parlant est déjà à la limite à 42 mm², il décolle parfois la bouche du col. Modèle 1D recalé sur les pièces de la v17 (estimations, non mesurées ; effort à 0,2 L/s) :
+
+| Variante | Effort | 100 Hz | Voix complète |
+|---|---|---|---|
+| Aujourd'hui : 1 tour, 42 mm² | 60 Pa | 6,8 dB | 25,7 dB(A) |
+| 1 tour, 52 mm² | 47 Pa | 4,5 dB | 23,9 dB(A) |
+| 1 tour, 42 mm², bouts évasés (20 mm à section double à l'entrée et à la sortie) | 49 Pa | 5,6 dB | 25,4 dB(A) |
+| 2 tours, 42 mm², sans branche | 85 Pa | 12,0 dB | 22,8 dB(A) : le conduit résonne vers 400 Hz |
+| 2 tours, 52 mm², branche borgne de 150 mm à 40 % du conduit, bouchon de 400 rayl | 62 Pa | 10,4 dB | 27,5 dB(A) |
+| Le même dans l'enveloppe actuelle (chambre réduite d'environ 42 cm³) | 62 Pa | 8,2 dB | 25,5 dB(A) |
+
+Lecture : à effort égal, le second tour et sa branche rapportent 1,8 dB(A) et 3,6 dB à 100 Hz, à condition d'agrandir le galet d'environ 40 cm³ ; dans l'enveloppe actuelle, ils prennent ce volume à la chambre et le gain disparaît. Pour baisser l'effort, évaser les deux bouts du conduit coûte 0,3 dB(A) pour 18 % d'effort en moins, contre 1,8 dB(A) pour 22 % en élargissant tout le conduit. Hypothèses : pertes singulières de 1,5 hauteur dynamique pour le conduit actuel, 1,2 à chaque bout évasé (à vitesse moitié) ; volume des deux boucles estimé à deux fois celui du tour actuel avec sa paroi. Rien n'est dessiné.
+
 ## Tenue des vissages et parois de la chambre (26 nov. 2026)
 
 Statique linéaire 3D, openCFS et tétraèdres quadratiques gmsh : `mechanics/fem/run.py` (`--selfcheck`, `--col`, `--boss`, `--shell`, `--post` pour relire un calcul). PLA plein isotrope (E = 3,5 GPa, ν = 0,36), écrous M3 en acier collés au seul plafond de leur logement. Validation : console sous charge répartie, flèche à 1,4 % et contrainte à 1,9 % de la théorie. Le PLA imprimé tient moins entre couches que dans leur plan : seuils de 15 à 25 MPa entre couches et de 40 à 50 MPa dans le plan (fourchettes de fiches, non mesurées sur nos pièces). Contraintes lues au 99e centile autour de chaque vis, pour écarter les pointes des angles vifs (singularités du modèle, émoussées dans une vraie pièce). Solveur : gradient conjugué natif d'openCFS (CHOLMOD dépasse 8 Go au-delà d'environ 100 000 tétraèdres quadratiques ; LIS, PETSc et Pardiso ne sont pas compilés), 5 à 30 minutes par calcul.
