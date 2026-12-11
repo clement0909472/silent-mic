@@ -13,4 +13,4 @@ cols-et-joint : 1h53, 65.41 g, blocs de support au controle=22, retranche : 1h 5
 temoin-diamant : 0h35, 13.70 g, blocs de support au controle=1, retranche : 35m 1s
 corps-capot-avant : 1h49, 56.20 g, blocs de support au controle=472, retranche : 1h 49m 17s
 corps-trappe : 0h29, 16.41 g, blocs de support au controle=0, retranche : 29m 14s
-corps-coque-arriere : 3h27, 113.60 g, blocs de support au controle=370, retranche : 3h 27m 11s
+corps-coque-arriere : 3h21, 110.13 g, blocs de support au controle=374, retranche : 3h 21m 35s

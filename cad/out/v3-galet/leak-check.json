@@ -7,32 +7,32 @@
   "conduit_bouche_a_midi_chambre_etanche": true,
   "temoin_trou_1mm2_detecte": true,
   "volume_chambre_cm3": 208.8,
-  "volume_conduit_cm3": 5.67,
+  "volume_conduit_cm3": 8.06,
   "sortie_ouvertures": 1,
   "sortie_section_dans_la_paroi_mm2": {
-    "0.3": 93.3,
-    "0.6": 89.3,
-    "0.9": 92.9,
+    "0.3": 93.2,
+    "0.6": 89.4,
+    "0.9": 92.2,
     "1.2": 94.2,
-    "1.5": 96.6,
-    "1.8": 96.9,
+    "1.5": 96.5,
+    "1.8": 97.0,
     "2.1": 93.1,
-    "2.4": 92.9
+    "2.4": 92.8
   },
-  "sortie_section_droite_min_mm2": 54.4,
+  "sortie_section_droite_min_mm2": 54.5,
   "entree_surface_mm2": 49.0,
-  "conduit_section_mm2": 28.4,
+  "conduit_section_mm2": 42.0,
   "demontage_capot_surface_accrochee_mm2": 0.0,
   "event_conductivite_mm": {
-    "pieces_imprimees": 0.1461,
-    "modele_1d": 0.1461,
+    "pieces_imprimees": 0.2202,
+    "modele_1d": 0.2202,
     "rapport": 1.0,
-    "inconnues": 2442628
+    "inconnues": 2594513
   },
   "volume_chambre_modele_1d_cm3": 201.1,
-  "event_longueur_equivalente_mm": 194.4,
+  "event_longueur_equivalente_mm": 190.7,
   "resonance_helmholtz_hz": {
-    "pieces_imprimees": 45.7,
-    "modele_1d": 46.6
+    "pieces_imprimees": 56.1,
+    "modele_1d": 57.2
   }
 }

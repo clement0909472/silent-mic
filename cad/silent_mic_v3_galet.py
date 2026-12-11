@@ -107,15 +107,13 @@ SEAT_OPENING = tuple(f - 2 * LEDGE for f in cp.flange_outer())
 # ---------- conduit annulaire ----------
 # Conduit de 42 mm2, decale vers l'exterieur (Clement, 25 nov. 2026) : paroi vers la chambre du micro de 3.7 mm au lieu
 # de 1.6, paroi exterieure de 3 mm comme autour de la chambre (3.15 dans le plan de la section, 3.1 en normale a la
-# peau qui penche). 42 mm2 jusqu'au 9 dec. 2026 : la plus petite section qui restait sous 50 Pa a
+# peau qui penche). 42 mm2 : la plus petite section qui reste sous 50 Pa a
 # 0.2 L/s (docs/v3-simulation.md) ; bosses, chicanes et garnissage coutent plus qu'ils ne rapportent.
-# Conduit resserre a 2.5 mm (Clement, 9 dec. 2026, premier montage) : il souffle a pleins poumons sans effort et parle
-# encore avec 4 goulottes sur 5 bouchees (environ 5 fois la pression), et la chambre resonne dans le grave sous sa voix
-# grave. La cible de 50 Pa etait trop prudente. 28 mm2 au lieu de 42 : resonance de la chambre de 53 a 43 Hz, 85 Hz de
-# 3 a 7 dB, 140 Pa a 0,2 L/s, 7 m/s dans le conduit. La paroi exterieure reste a 3 mm, celle de la chambre passe de 3.7
-# a 5.1 mm ; la sortie ne change pas (elle doit rester plus grande que le conduit, sinon l'air accelere et souffle).
-DUCT = (3.15, 5.65)  # offsets radiaux : 2.5 mm
-DUCT_H = 12.13  # 10.5 de flanc droit + toit en pointe 1.63 (faite vif) : 28 mm2, imprimable sans support
+# Ne pas resserrer (Clement, 11 dec. 2026, essais a l'usage) : a 42 mm2 la resistance en parlant est deja a la limite,
+# il decolle parfois la bouche du col. Le conduit de 2.5 mm et 28 mm2 dessine le 9 dec. (commit 3666f1a, jamais
+# imprime) est retire. Pour gagner des graves, allonger le conduit plutot que le resserrer.
+DUCT = (3.15, 7.01)  # offsets radiaux : 3.86 mm
+DUCT_H = 12.13  # 9.62 de flanc droit + toit en pointe 2.51 (faite vif) : 42 mm2, imprimable sans support
 DUCT_TOP = -5.2  # 3 mm sous la rainure LED (exterieur)
 DUCT_BOTTOM = DUCT_TOP - DUCT_H
 DUCT_APEX = 0.0  # faite vif : un plat, meme de 0.3 mm, est un plafond qu'Orca supporte
@@ -624,14 +622,6 @@ def outlet_profile():
     ceil = loft_wires([(z_lo, o0 - o1 - 1.0), (zb + 0.5, o0 + 0.5 / k)])
     floor = loft_wires([(z_lo - 1.0, -1.0 - 1.0 / k), (zb + 1.0, o1 + 1.0 / k)])
     chute = ceil.cut(floor)
-    # goulotte plus large que le conduit (9 dec. 2026) : son dessus, sous la paroi de la chambre, serait un plafond plat
-    # qu'Orca supporte ; il remonte en toit a 52 deg jusqu'a la paroi interieure du conduit
-    zc, oc, od = zb + 0.5, o1 + 0.5 / k - 0.16, DUCT[1] - 0.3  # 0.16 : le toit part juste avant l'arete du plancher
-    if oc > od + 0.5:
-        z_hi = zc + k * (oc - od)
-        roof = lambda z: oc - (z - zc) / k
-        chute = chute.union(loft_wires([(zc - 0.1, od), (z_hi + 0.5, od)])
-                            .cut(loft_wires([(zc - 0.2, roof(zc - 0.2)), (z_hi + 0.6, roof(z_hi + 0.6))])))
     r = OUTLET_NOSE
     z_lip, z_t, z_s = outlet_lip()
     # le nez deborde de 0.3 mm dans la goulotte sous son point bas : aucune face commune avec le plafond ; il finit 0.08 mm
@@ -665,7 +655,7 @@ def build_outlet():
     nose = (z_s - z_lip) * math.cos(math.atan(STEEP))  # le nez depasse du plafond de cette distance, en section droite
     margin = 0.3
     width = 2 * h + nose + 2 * margin
-    prof = outlet_profile().intersect(box(-70, 70, -70, 4, z_lip - 10, DUCT_BOTTOM + 3))  # + 3 : garde le toit de raccord
+    prof = outlet_profile().intersect(box(-70, 70, -70, 4, z_lip - 10, DUCT_BOTTOM + 2))
     out = []
     for p, q, tan in outlet_frames():
         axis = (q - p).normalized()
@@ -1282,7 +1272,7 @@ def export():
     dm = duct_metrics(duct, outlet)
     m["duct"] = dm
     print("conduit", dm, flush=True)
-    assert 27.0 <= dm["section_mm2"] <= 29.5, dm
+    assert 40.0 <= dm["section_mm2"] <= 44.0, dm
     assert dm["channel_dam_to_dam_mm"] >= 175.0, dm
     assert dm["inlet_area_mm2"] >= 48.0 and DAM >= 5.0
     # sortie plus large que le conduit : la masse acoustique reste portee par le conduit, l'air y ralentit
