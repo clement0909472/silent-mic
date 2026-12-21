@@ -1,0 +1,87 @@
+{
+ "entaille_de_la_mousse_du_fond_mm": {
+  "x": [
+   -15.3,
+   15.3
+  ],
+  "jusqu_a_y": 7.3
+ },
+ "10": {
+  "capsule_x_mm": [
+   -17.1,
+   17.1
+  ],
+  "capsule_y_mm": [
+   -6.76,
+   9.66
+  ],
+  "capsule_z_mm": [
+   -31.8,
+   14.4
+  ],
+  "haut_de_la_patte_sous_la_crete_du_col_mm": 36.1,
+  "distance_mm": {
+   "capot": 1.59,
+   "col": 16.67,
+   "coque_au_dessus_des_nervures": 1.57,
+   "nervures_du_fond": 0.2,
+   "disque": 0.0,
+   "plaque": 0.3
+  },
+  "recoupe_mm3": {
+   "corps_rigide": 0.0,
+   "mousse_du_fond": 2401.1,
+   "manchon_de_mousse": 0.0
+  },
+  "sortie_par_la_bouche_mm3": {
+   "1.0": 0.0,
+   "2.0": 0.0,
+   "4.0": 0.0,
+   "8.0": 0.0,
+   "14.0": 0.0,
+   "22.0": 0.0,
+   "32.0": 0.0,
+   "45.0": 0.0,
+   "60.0": 0.0
+  }
+ },
+ "14": {
+  "capsule_x_mm": [
+   -17.1,
+   17.1
+  ],
+  "capsule_y_mm": [
+   -6.76,
+   10.06
+  ],
+  "capsule_z_mm": [
+   -31.8,
+   14.4
+  ],
+  "haut_de_la_patte_sous_la_crete_du_col_mm": 36.1,
+  "distance_mm": {
+   "capot": 1.4,
+   "col": 16.4,
+   "coque_au_dessus_des_nervures": 1.38,
+   "nervures_du_fond": 0.2,
+   "disque": 0.0,
+   "plaque": 0.3
+  },
+  "recoupe_mm3": {
+   "corps_rigide": 0.0,
+   "mousse_du_fond": 2669.3,
+   "manchon_de_mousse": 0.0
+  },
+  "sortie_par_la_bouche_mm3": {
+   "1.0": 0.0,
+   "2.0": 0.0,
+   "4.0": 0.0,
+   "8.0": 0.0,
+   "14.0": 0.0,
+   "22.0": 0.0,
+   "32.0": 0.0,
+   "45.0": 0.0,
+   "60.0": 0.0
+  }
+ }
+}
