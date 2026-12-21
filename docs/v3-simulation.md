@@ -144,6 +144,17 @@ Question de Clément : conduit élargi et coudé, mais ni gain acoustique ni gro
 
 Le réglage livré suit la demande du 21 décembre (moins de pression en parlant). Le niveau au micro ne bouge dans aucun de ces cas (135,8 à 136,4 dB SPL).
 
+Élargir n'est pas tout à fait neutre, allonger est très favorable (question de Clément : 50 % d'air en plus, est-ce 50 % de son en plus ?). Même modèle, référence 42 mm² sur 304 mm, débit lu à pression égale (40 Pa) :
+
+| Variante | Débit | Son à 100 Hz (pression) | Voix complète |
+|---|---|---|---|
+| 54 mm², 304 mm | × 1,38 | × 1,23 (+1,8 dB) | +1,5 dB(A) |
+| 60 mm², 304 mm | × 1,57 | × 1,38 (+2,8 dB) | +2,3 dB(A) |
+| 67 mm², 304 mm (livré) | × 1,75 | × 1,54 (+3,8 dB) | +3,0 dB(A) |
+| 67 mm², un seul tour (176 mm) | × 1,86 | × 3,08 (+9,8 dB) | +4,1 dB(A) |
+
+En élargissant, le son suit le débit aux deux tiers environ. En allongeant (dernière ligne contre l'avant-dernière), le second tour coûte 6 % de débit et rend 6 dB à 100 Hz : la longueur freine peu l'air, dont les pertes sont surtout aux entrées, aux coudes et à la sortie. La pression sonore dans la chambre, elle, ne baisse pas quand on ouvre l'évent (135,9 dB SPL à 42 mm², 136,6 à 67, 138,5 avec un seul tour) : ouvrir l'évent ne soulage ni le micro ni ce qui passe par le coussin et les joues, seulement la pression lente du souffle.
+
 ### Niveau sonore au micro : ni l'évent ni la variante client n'y changent rien (21 déc. 2026)
 
 Retour de Clément : le plus gênant n'est pas l'effort pour parler mais le micro, qui « comprend mal ». Deux pressions à ne pas confondre. La pression du souffle (lente, celle qui rend la parole dure) dépend de l'évent : 36 Pa à 0,2 L/s dans la variante client contre 48. La pression sonore de la voix (celle que le micro enregistre) dépend du volume de la chambre et de la force de la voix. Estimations du modèle 1D à voix normale, source à débit constant, pessimiste sous 300 Hz, non mesurées :
