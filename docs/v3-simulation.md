@@ -129,6 +129,21 @@ L'amortisseur est une dérivation : un trou de 15 mm² relie le milieu du trajet
 
 Remplissage partiel : la raideur de la coque divisée par 2 ne change rien, par 4 coûte 0,03 dB(A), par 10 coûte 0,4 dB(A), par 30 coûte 3,4 dB(A). Avec 4 périmètres, les parois de 3 mm restent pleines : un remplissage de 20 % ne touche que les zones épaisses. Poids et durées : `docs/v3-impression.md`.
 
+### Niveau sonore au micro : ni l'évent ni la variante client n'y changent rien (21 déc. 2026)
+
+Retour de Clément : le plus gênant n'est pas l'effort pour parler mais le micro, qui « comprend mal ». Deux pressions à ne pas confondre. La pression du souffle (lente, celle qui rend la parole dure) dépend de l'évent : 36 Pa à 0,2 L/s dans la variante client contre 48. La pression sonore de la voix (celle que le micro enregistre) dépend du volume de la chambre et de la force de la voix. Estimations du modèle 1D à voix normale, source à débit constant, pessimiste sous 300 Hz, non mesurées :
+
+| Variante | Niveau au micro | Voix complète | Effort |
+|---|---|---|---|
+| v17 | 136,7 dB SPL | 25,7 dB(A) | 60 Pa (48 entrée dégagée) |
+| Client | 136,4 dB SPL | 25,2 dB(A) | 36 Pa |
+| Client, évent de section double | 138,9 dB SPL | 19,0 dB(A) | 8 Pa |
+| Client, chambre × 1,5 | 132,4 dB SPL | 28,7 dB(A) | 36 Pa |
+| Client, chambre × 2 | 129,6 dB SPL | 31,1 dB(A) | 36 Pa |
+| Client, chambre × 4 | 123,2 dB SPL | 37,1 dB(A) | 36 Pa |
+
+Le DJI est donné pour 120 dB SPL. Tout le niveau est dans les graves : 136 dB sous 315 Hz, 117 dB de 400 à 1 000 Hz, 90 dB au-dessus de 1 250 Hz. Les consonnes sont donc 20 à 46 dB sous le fondamental de la voix. Ouvrir l'évent n'aide pas le micro : la résonance de l'évent remonte vers la voix, le niveau monte de 2 dB et l'isolation s'effondre. Seuls leviers : la force de la voix, le volume de la chambre (4 fois plus grand pour 13 dB, incompatible avec un objet tenu en paume) ou une atténuation au micro lui-même. Avant de dessiner : même phrase dictée à voix normale, à voix basse puis chuchotée ; si la voix basse est mieux comprise, la saturation est confirmée.
+
 ## Tenue des vissages et parois de la chambre (26 nov. 2026)
 
 Statique linéaire 3D, openCFS et tétraèdres quadratiques gmsh : `mechanics/fem/run.py` (`--selfcheck`, `--col`, `--boss`, `--shell`, `--post` pour relire un calcul). PLA plein isotrope (E = 3,5 GPa, ν = 0,36), écrous M3 en acier collés au seul plafond de leur logement. Validation : console sous charge répartie, flèche à 1,4 % et contrainte à 1,9 % de la théorie. Le PLA imprimé tient moins entre couches que dans leur plan : seuils de 15 à 25 MPa entre couches et de 40 à 50 MPa dans le plan (fourchettes de fiches, non mesurées sur nos pièces). Contraintes lues au 99e centile autour de chaque vis, pour écarter les pointes des angles vifs (singularités du modèle, émoussées dans une vraie pièce). Solveur : gradient conjugué natif d'openCFS (CHOLMOD dépasse 8 Go au-delà d'environ 100 000 tétraèdres quadratiques ; LIS, PETSc et Pardiso ne sont pas compilés), 5 à 30 minutes par calcul.
