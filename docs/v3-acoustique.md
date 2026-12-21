@@ -34,7 +34,7 @@ Commande : `python acoustics/tmm.py --sweep v3-A` (paramètres dans `acoustics/p
 Plus la cavité est étanche, plus la pression y monte. Le modèle (source à débit constant, hypothèse pessimiste sous 300 Hz) prévoit plus de 140 dB SPL dans le v3, au-delà des 120 dB du DJI Mic Mini 2. Le chiffre réel est probablement plus bas (souplesse des joues, effort vocal réduit), mais l'écart est trop grand pour l'ignorer.
 
 - Mesure à faire en premier : enregistrer dans le v2 à voix normale et douce, regarder l'écrêtage.
-- Parade envisagée, qui n'est plus dans la CAO depuis le support de micro simplifié du 21 novembre 2026 : un **pod tampon** (le DJI enfermé derrière une membrane rigide de 0,4 à 0,6 mm, -25 à -35 dB à plat sous sa résonance, estimation de plaque encastrée). Il ne s'imprime que si la mesure le justifie.
+- Parade envisagée, absente de la CAO actuelle (vérifié le 21 décembre 2026) : un **pod tampon** (le DJI enfermé derrière une membrane rigide de 0,4 à 0,6 mm, -25 à -35 dB à plat sous sa résonance, estimation de plaque encastrée). Il ne s'imprime que si la mesure le justifie.
 
 ## Limites du modèle
 
