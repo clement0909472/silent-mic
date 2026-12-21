@@ -96,6 +96,69 @@ Supports, toujours réglés sur « Sur plateau uniquement » (rien dans une cavi
 
 Sans support, par dessin : au-dessus de chaque écrou, le plafond de son logement (coque : pont de 5,8 mm sur l'écrou seul depuis la v09, qui couvre toute la fente jusqu'au bord du bossage depuis la v11) ou du logement de sa rondelle (col : pont de 7,6 mm) est un pont dont la première couche, de 0,2 mm, reste pleine. La rondelle y porte sur toute sa surface ; cette membrane se perce au montage (jusqu'en v06, une fente de 3,6 mm dans cette couche donnait un trou propre mais laissait à l'écrou 6,5 mm² d'appui au lieu de 16). Les logements d'écrou de la trappe (v15) ont un plafond en pont de 6 mm, sans membrane : la pointe de la vis s'arrête 0,5 mm dessous.
 
+## Variante client sans lumière (21 décembre 2026)
+
+Proto simplifié à faire essayer à des clients (demande de Clément). Rien n'est imprimé : géométrie contrôlée dans la CAO et sur les fichiers à imprimer, acoustique estimée au modèle (`docs/v3-simulation.md`).
+
+![Coupes de la variante client](img/v3-client-coupes.png)
+
+**Ce qui ne change pas** : la forme extérieure (104 × 77 × 83,3 mm, 117,8 avec le col), le capot avant, le col, le coussin, le joint, les 4 vis du joint, la place du micro. Les fichiers du capot et du col sont les mêmes à l'octet près que ceux de la version lumineuse.
+
+**Ce qui change, dans la coque arrière seulement** :
+
+| | Version lumineuse (v17) | Variante client |
+|---|---|---|
+| Dos | trappe vissée, baie de batterie, interrupteur, USB-C | fermé d'une pièce, 3,8 mm |
+| Lumière | anneau, filament LED, tunnel des fils | aucune |
+| Évent | 1 tour, 42 mm² (3,86 × 12,1), 177 mm | 2 tours l'un sous l'autre, 67 mm² (5 × 15), 304 mm |
+| Sortie | ouverture unique, 56 mm² | la même, élargie : 70 mm² (l'air y va 20 % moins vite) |
+| Amortisseur | aucun | trou de 15 mm² au milieu du trajet vers une poche de mousse (obligatoire) |
+| Chambre (air et mousse) | 199,5 cm³ | 205,5 cm³ : elle descend dans la place de la batterie |
+| Cloison conduit / chambre | 3,75 mm | 2,5 mm |
+| Pièces imprimées, pleines | 267 g (5 pièces) | 254 g (3 pièces) |
+| Vis et écrous | 6 | 4 (plus de trappe) |
+
+Au modèle : effort pour parler en baisse de 25 % (36 Pa contre 48 à 0,2 L/s), réduction du bruit inchangée (25,2 dB(A) contre 25,4, 6 dB à 100 Hz dans les deux cas). Le second tour sert donc à élargir le conduit sans perdre en isolation, pas à isoler davantage. La place de la batterie est prise par le tour du bas et par la chambre : la taille extérieure ne change pas.
+
+**Projet à ouvrir** : `cad/out/v3-galet-client/print/silent-mic-client-v01.3mf` (`SILENT_MIC_VARIANT=client python3 cad/bambu_projet.py`). Chaque plaque redonne la durée et la masse de son projet d'une pièce.
+
+| Plaque | Pièce | Temps | Filament |
+|---|---|---|---|
+| 1 | col (le même) | 2 h 22 | 83 g |
+| 2 | capot avant (le même), sans support | 1 h 49 | 56 g |
+| 3 | coque arrière client, dos sur le plateau ; un seul support, dehors, sous la lèvre de la sortie (comme la v17) | 3 h 26 | 115 g |
+| 4 | patrons de découpe : joint, fond client, demi-manchon | 16 min | 5 g |
+| 5 | col allégé (20 %) | 1 h 34 | 48 g |
+| 6 | capot avant allégé (20 %) | 1 h 26 | 43 g |
+| 7 | coque arrière client allégée (20 %) | 2 h 47 | 92 g |
+
+### Remplissage partiel : poids gagné
+
+Tranchage Bambu Studio des trois pièces, 4 périmètres partout (`cad/bambu_3mf.sh client`) :
+
+| Remplissage | Capot | Coque | Col | Total | Durée |
+|---|---|---|---|---|---|
+| 100 % | 56,2 g | 115,1 g | 82,9 g | 254 g | 7 h 37 |
+| 50 % | 48,3 g | 100,7 g | 61,1 g | 210 g (moins 17 %) | 6 h 42 |
+| 20 % | 43,3 g | 91,6 g | 48,1 g | 183 g (moins 28 %) | 5 h 47 |
+
+Le col porte la moitié du gain (35 g sur 71) : c'est la seule pièce massive. Les parois de 3 mm et la cloison de 2,5 mm sortent pleines quel que soit le taux (4 périmètres de chaque côté) ; seules les zones épaisses se creusent (col, barrages, bossages, dessous du tour du bas). Au modèle, une coque 4 fois moins raide ne coûte rien (0,03 dB(A)) et 10 fois moins raide 0,4 dB(A) : l'évent et le joint dominent. Non mesuré : ce que perd la sensation de produit fini, et le bruit de manipulation transmis au micro par une coque plus légère. Un premier essai raisonnable : col seul à 20 % (moins 35 g, il ne ferme pas la chambre), puis l'appareil entier à 20 % comparé au banc à un appareil plein.
+
+### Montage : ce qui diffère
+
+1. Disque d'acier de 30 mm collé entier sur la plaque du micro, au ras de son haut (plus de recoupe : le fond est 18 mm plus bas).
+2. Mousse du fond : deux couches identiques de 10 mm au patron FOND (47 × 23 mm, 17 cm³), bord droit contre la plaque du micro, coin retiré du côté de l'entrée de l'évent (à gauche, plaque en bas). Posées au fond du puits, sans colle : le puits se resserre et le micro les coiffe.
+3. **Bande de mousse de l'amortisseur** : 19 × 7 mm découpés dans la plaque de 10 mm, glissée debout, sans colle, dans la poche derrière la plaque du micro (9 × 5,6 mm, 18,5 mm de profondeur), capot retiré. Sans elle, le conduit long résonne vers 500 Hz : 5 à 7 dB(A) perdus.
+4. Le reste est inchangé : manchon avant, joint, capot et ses 4 vis, col, coussin, micro par la bouche.
+
+### Contrôles passés
+
+- Export de la CAO (`SILENT_MIC_VARIANT=client cad/guarded.sh -m 6 -t 600 .venv/bin/python cad/silent_mic_v3_galet.py`) : solides valides, aucune interférence, capot et micro se retirent droit, parois d'au moins 3,05 mm vers l'extérieur, passage libre de 953 mm² (14 fois le conduit), aucune alerte.
+- Étanchéité sur les fichiers à imprimer (`cad/leak_check_client.py`, voxels de 0,25 mm) : la chambre ne rejoint l'extérieur que par l'évent ; sortie bouchée, elle est étanche ; un bouchon d'essai dans le tour du haut, ou dans le tour du bas trou de l'amortisseur fermé, coupe tout passage (aucun raccourci entre les tours) ; un trou témoin de 1 mm² est détecté. Sections lues : 67,5 et 67,3 mm² pour les tours, 69,6 à l'entrée, 15,5 au trou. Le modèle acoustique décrit ces pièces à 0,1 % près une fois recalé (conductivité 0,2150 mm).
+- La version lumineuse n'a pas bougé : mêmes fichiers d'impression à l'octet près après la modification de la CAO.
+
+Non fait pour cette variante : éprouvette de sortie (sa coupe traverserait le tour du bas), relecture indépendante des exports (`cad/check_exports.py`), visionneuse en ligne et Onshape.
+
 ## Contrôles avant impression
 
 Sept contrôles tournent sur les fichiers produits eux-mêmes, pas sur l'intention du dessin.

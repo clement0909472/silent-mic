@@ -147,6 +147,83 @@
         "wall_area_mm2": 26000,
         "stiffness_pa_per_m": 8500000000.0
       }
+    },
+    {
+      "name": "v3-galet-client",
+      "_source": "Variante client du 21 dec. 2026 (cad/silent_mic_v3_galet.py, SILENT_MIC_VARIANT=client ; cad/out/v3-galet-client/metrics.json) : coque arriere fermee sans lumiere, chambre descendue dans la place de la baie, event a deux tours de 67 mm2 (5 x 15 mm, toit en pointe) : entree a 7 h 30 dans le tour du bas, remontee contre le barrage, tour du haut, sortie unique. Un trou de 15 mm2 relie le milieu du trajet a la chambre a travers une bande de mousse (poche de 50 mm2 x 16 mm) : sans lui le conduit resonne en demi-onde vers 500 Hz.",
+      "cavity": {
+        "volume_cm3": 205.5,
+        "foam_cm3": 37.5,
+        "foam_sigma": 12000
+      },
+      "vent": {
+        "elements": [
+          {
+            "type": "parallel",
+            "main": [
+              {
+                "type": "duct",
+                "width": 13.44,
+                "height": 5.0,
+                "length": 131.0,
+                "minor_k": 1.5,
+                "_doc": "tour du bas, de l'entree a la remontee ; section 67.18 mm2 ; longueurs des deux tours calees sur l'ecoulement potentiel dans les pieces imprimees (cad/leak_check_client.py, conductivite 0.2150 mm ; trajet geometrique 304 mm)"
+              }
+            ],
+            "branch": [
+              {
+                "type": "screen",
+                "rayl": 192,
+                "area_mm2": 50.4,
+                "_doc": "bande de mousse de la poche : 16 mm traverses, 50.4 mm2, sigma supposee 12 000 Pa.s/m2 (non mesuree) ; R = 3.8e6 Pa.s/m3"
+              },
+              {
+                "type": "duct",
+                "width": 3.8,
+                "height": 4.0,
+                "length": 4.6,
+                "_doc": "trou de l'amortisseur, 15.2 mm2, a travers la cloison de 2.6 mm et 2 mm de poche"
+              }
+            ]
+          },
+          {
+            "type": "duct",
+            "width": 13.44,
+            "height": 5.0,
+            "length": 163.0,
+            "minor_k": 2.0,
+            "end_correction": 0.0,
+            "_doc": "remontee et tour du haut jusqu'au centre de la sortie ; demi-tour compte en perte singuliere"
+          },
+          {
+            "type": "duct",
+            "width": 18.1,
+            "height": 3.9,
+            "length": 8.77,
+            "count": 1,
+            "minor_k": 1.5,
+            "_doc": "goulotte unique de sortie a 52 deg, elargie a 4.4 mm : section droite 70.5 mm2, longueur sur l'axe 8.77 mm ; ouverture a la peau 124.7 mm2"
+          }
+        ],
+        "outlet_area_mm2": 70.5
+      },
+      "seal": {
+        "_cushion": "coussin Brainwavz mesure par Clement le 23 nov. 2026 : 108 x 81, ouverture 72,6 x 48,5, 28 mm, environ 15 mm comprime ; paroi souple exposee = integrale sur le perimetre de l'ouverture de (15 mm comprime - hauteur locale du col), 961 mm2 avec le col de 10 mm ; depuis le 24 nov. 2026, assise R53 et col de 20 mm au-dessus d'elle partout (cp.BODY_SEAT) : le col depasse partout le coussin comprime, plus de paroi souple exposee ; raideur laissee a la valeur du superviseur",
+        "perimeter_mm": 192.1,
+        "gap_mm": 0.2,
+        "leak_width_mm": 30,
+        "contact_depth_mm": 8,
+        "soft_wall_area_mm2": 0,
+        "soft_wall_stiffness_pa_per_m": 1000000.0,
+        "radiating_fraction": 0.5,
+        "soft_wall_mass_kg_m2": 2.0,
+        "soft_wall_loss": 0.7,
+        "_stiffness": "estimation centrale ; plage plausible 2.5e5 a 4e6 Pa/m, masse 1 a 4 kg/m2"
+      },
+      "shell": {
+        "wall_area_mm2": 26000,
+        "stiffness_pa_per_m": 8500000000.0
+      }
     }
   ]
 }

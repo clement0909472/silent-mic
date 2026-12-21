@@ -1,0 +1,263 @@
+{
+  "variant": "client",
+  "profile": "evase",
+  "joint_s": 61.0,
+  "envelope_mm": [
+    104.0,
+    77.0,
+    83.3
+  ],
+  "length_with_collar_mm": 117.8,
+  "palm_section_mm": [
+    83.9980413468183,
+    65.99846105821437
+  ],
+  "seat_mm": [
+    104.0,
+    77.0
+  ],
+  "nose_clearance_ymax_mm": 38.5,
+  "cavity_air_plus_foam_cm3": 205.5,
+  "cavity_air_only_cm3": 168.0,
+  "foam_cm3": {
+    "foam-disc": 17.0,
+    "foam-liner": 20.5,
+    "total": 37.5
+  },
+  "free_passage_min_mm2": {
+    "area": 953,
+    "z": -30.9
+  },
+  "duct": {
+    "section_mm2": 67.18,
+    "lap_mm": 198.0,
+    "channel_dam_to_dam_mm": 188.6,
+    "inlet_to_first_outlet_mm": 304.0,
+    "inlet_to_outlet_centroid_mm": 304.0,
+    "inlet_area_mm2": 68.8,
+    "outlet_count": 1,
+    "outlet_floor_opening_mm2": 88.9,
+    "outlet_min_section_mm2": 70.5,
+    "outlet_path_mm": 8.77,
+    "dam_mm": 9.4,
+    "wall_openings_mm2": {
+      "sortie_a_la_peau": 124.7,
+      "sortie_au_plancher_du_conduit": 88.9,
+      "entree_a_la_paroi_du_conduit": 69.4,
+      "entree_a_la_paroi_de_la_chambre": 69.7
+    },
+    "client": {
+      "sortie_second_tour": 5.28,
+      "entree_premier_tour": 5.08,
+      "poche_mm3": 924,
+      "poche_section_mm2": 50.4
+    }
+  },
+  "min_wall_mm": {
+    "cavity_to_outside": 3.05,
+    "duct_to_outside": 3.1,
+    "duct_to_cavity": 2.5,
+    "outlet_to_cavity": 2.63
+  },
+  "mic": {
+    "centre": [
+      0.0,
+      0.0,
+      -16.98
+    ],
+    "clearance_mm": {
+      "front": 4.87,
+      "insert": 31.69,
+      "liner": 17.58,
+      "rear_hors_plaque": 3.8,
+      "disque": 0.0,
+      "bonnette_capot_et_col": 3.05,
+      "bonnette_plaque_et_disque": 0.5
+    },
+    "stack_extra_mm": 0.0,
+    "acces_doigts_par_la_bouche": {
+      "largeur_mm": 11.0,
+      "prise_le_long_de_la_bonnette_mm": 19.0,
+      "haut_de_la_bonnette_sous_la_crete_mm": 33.5,
+      "pince_de_la_bonnette": {
+        "doigts": {
+          "pouce": {
+            "rigide": {},
+            "souple": {
+              "bonnette": 181.6,
+              "manchon": 238.9
+            }
+          },
+          "index": {
+            "rigide": {},
+            "souple": {
+              "bonnette": 163.0,
+              "manchon": 18.8
+            }
+          }
+        },
+        "sortie_mm3": {
+          "5.0": 0.0,
+          "15.0": 0.0,
+          "30.0": 0.0,
+          "60.0": 0.0
+        },
+        "a_mm_sous_le_haut_des_poils": 5.0,
+        "fourrure_ecrasee_mm": 3.0
+      }
+    },
+    "haut_du_micro_au_dessus_du_joint_mm": -3.0,
+    "sous_le_bord_du_col_mm": {
+      "haut_du_micro": 53.5,
+      "haut_de_la_bonnette": 33.5
+    },
+    "sous_le_fond_du_coussin_au_centre_mm": {
+      "haut_du_micro": 33.5,
+      "haut_de_la_bonnette": 13.5,
+      "regle_v2": 8.0
+    },
+    "bonnette_mm": [
+      36.0,
+      26.0,
+      9.0,
+      20.0
+    ]
+  },
+  "screw_walls_mm": {
+    "capot_vers_exterieur": 10.1,
+    "capot_vers_rainure": 0.97,
+    "capot_col_vers_exterieur": 1.17,
+    "coque_vers_exterieur": 10.57,
+    "coque_vers_conduit": 3.79
+  },
+  "gasket_compression_mm": 0.55,
+  "screws": {
+    "joint": 4,
+    "trappe": 0,
+    "acces_tournevis_obstacle_mm3": {
+      "capot": 0.0,
+      "manchon": 0.0,
+      "col_en_place_info": 23.09,
+      "cle_2_5mm_col_en_place": 0.0,
+      "cle_2_5mm_jeu_au_col_mm": 1.91
+    },
+    "pointe_sous_l_ecrou_mm": {
+      "joint": 3.9,
+      "col": 1.6
+    },
+    "pointe_au_fond_du_percage_mm": {
+      "joint": 0.5,
+      "col": 0.8
+    }
+  },
+  "col_screw_wall_fill": 1.0,
+  "interferences": [],
+  "demontage_volume_commun_mm3": {
+    "capot_avant_et_col_micro_en_place": {
+      "1.0": 0.0,
+      "2.0": 0.0,
+      "4.0": 0.0,
+      "8.0": 0.0,
+      "14.0": 0.0,
+      "22.0": 0.0,
+      "32.0": 0.0,
+      "45.0": 0.0,
+      "60.0": 0.0
+    },
+    "micro_et_bonnette_par_la_bouche": {
+      "1.0": 0.0,
+      "2.0": 0.0,
+      "4.0": 0.0,
+      "8.0": 0.0,
+      "14.0": 0.0,
+      "22.0": 0.0,
+      "32.0": 0.0,
+      "45.0": 0.0,
+      "60.0": 0.0
+    },
+    "micro_et_bonnette_decolles": {
+      "1.0": 0.0,
+      "2.0": 0.0,
+      "4.0": 0.0
+    }
+  },
+  "curvature": [
+    {
+      "type": "BSPLINE",
+      "single_curvature_z_extent": 1.4,
+      "z": [
+        8.0,
+        26.0
+      ]
+    },
+    {
+      "type": "BSPLINE",
+      "single_curvature_z_extent": 7.0,
+      "z": [
+        1.0,
+        8.0
+      ]
+    },
+    {
+      "type": "PLANE",
+      "z": 26.0,
+      "size": [
+        104.0,
+        77.0
+      ]
+    },
+    {
+      "type": "BSPLINE",
+      "single_curvature_z_extent": 1.0,
+      "z": [
+        -0.0,
+        1.0
+      ]
+    },
+    {
+      "type": "PLANE",
+      "z": 0.0,
+      "size": [
+        84.0,
+        66.0
+      ]
+    },
+    {
+      "type": "BSPLINE",
+      "single_curvature_z_extent": 0.8,
+      "z": [
+        -55.0,
+        -54.2
+      ]
+    },
+    {
+      "type": "PLANE",
+      "z": -0.0,
+      "size": [
+        84.0,
+        66.0
+      ]
+    },
+    {
+      "type": "PLANE",
+      "z": -55.0,
+      "size": [
+        37.6,
+        29.0
+      ]
+    }
+  ],
+  "flat_faces_note": "plans > 35 mm : appui du coussin (couvert par le coussin, voulu plat) et face arriere du dos (maquette)",
+  "mass_g_solid_pla": {
+    "front": 51.6,
+    "rear": 105.2,
+    "assise-col": 76.0,
+    "total": 232.8
+  },
+  "warn": [],
+  "fail": [],
+  "temoin_diamant_cm3": {
+    "capot": 3.79,
+    "col": 7.72
+  }
+}

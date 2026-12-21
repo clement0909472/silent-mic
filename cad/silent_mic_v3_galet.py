@@ -32,6 +32,12 @@ from whisper_mask_v2_screwed import loft_ellipses
 
 # ---------- silhouette : une seule fonction a changer (outer_profile) ----------
 PROFILE = os.environ.get("SILENT_MIC_PROFILE", "evase")
+# Variante client (Clement, 21 dec. 2026) : proto simplifie a faire essayer, sans lumiere. Meme forme, meme capot avant,
+# meme col ; seule la coque arriere change : fermee d'une piece (ni trappe, ni anneau, ni batterie, ni interrupteur, ni
+# tunnel des fils), chambre descendue dans la place de la baie, event a deux tours plus large (moins d'effort) amorti
+# par une bande de mousse.   SILENT_MIC_VARIANT=client cad/guarded.sh ... -> cad/out/v3-galet-client
+CLIENT = os.environ.get("SILENT_MIC_VARIANT", "lumiere") == "client"
+OUT_NAME = "v3-galet-client" if CLIENT else "v3-galet"
 JOINT_S = 61.0  # plan de joint ; l'anneau lumineux loge juste derriere
 # appui du coussin a s = 35 : capot avant raccourci de 5 mm le 23 nov. 2026 (decision de Clement, environ 1 dB(A) de
 # moins au modele contre 5 mm de compacite) ; le corps garde son evasement, decale d'autant
@@ -114,12 +120,26 @@ SEAT_OPENING = tuple(f - 2 * LEDGE for f in cp.flange_outer())
 # imprime) est retire. Pour gagner des graves, allonger le conduit plutot que le resserrer.
 DUCT = (3.15, 7.01)  # offsets radiaux : 3.86 mm
 DUCT_H = 12.13  # 9.62 de flanc droit + toit en pointe 2.51 (faite vif) : 42 mm2, imprimable sans support
+if CLIENT:
+    # 5.0 x 15.0 (11.75 de flanc + toit 3.25) : 67 mm2, sur deux tours (voir DUCT2_TOP). Modele (docs/v3-simulation.md,
+    # 21 dec. 2026) : 37 Pa a 0,2 L/s contre 48 pour un tour de 42 mm2, 2 dB de mieux a 100 Hz. Cloison vers la chambre
+    # de 2.55 mm au lieu de 3.69.
+    DUCT, DUCT_H = (3.15, 8.15), 15.0
 DUCT_TOP = -5.2  # 3 mm sous la rainure LED (exterieur)
 DUCT_BOTTOM = DUCT_TOP - DUCT_H
 DUCT_APEX = 0.0  # faite vif : un plat, meme de 0.3 mm, est un plafond qu'Orca supporte
 STEEP = 1.3  # pente des surplombs internes : 1.3 en hauteur pour 1 en largeur (38 deg)
 DUCT_ROOF_H = STEEP * ((DUCT[1] - DUCT[0]) - DUCT_APEX) / 2
 DAM = 9.4  # barrage a 6 h, porte aussi le tunnel des fils : 3.1 mm de paroi de chaque cote du tunnel (2.9 a 9.0)
+# Second tour de la variante client, sous le premier, 1.6 mm de plancher entre les deux. L'air entre dans le second tour
+# a 7 h 30 (INLET_S), tourne a rebours du premier, remonte dans le premier contre le barrage (RISER, la ou etait
+# l'entree) et finit par la sortie unique, inchangee. Son barrage (DAM2, en x) est plus long : la goulotte de sortie le
+# traverse. Sans amortisseur, ce conduit de 340 mm resonne vers 450 Hz et fait perdre 6 dB(A) : un petit trou (DAMPER)
+# relie son milieu a la chambre a travers une bande de mousse (build_damper).
+DUCT2_TOP = DUCT_BOTTOM - 1.6
+DUCT_LOW = DUCT2_TOP - DUCT_H if CLIENT else DUCT_BOTTOM  # bas de la bande des conduits
+DAM2 = (-28.0, DAM / 2)
+RISER = 16.0  # longueur de l'ouverture du plancher : 75 mm2, plus que le conduit
 INLET_D = 8.0  # largeur de l'entree (voir INLET_W)
 INLET_Z = DUCT_BOTTOM + 4.5  # repere de hauteur de l'entree (debut du controle de passage)
 # Sortie de l'event en goulottes (Clement, 25 nov. 2026) : sous chaque ouverture, le plancher du conduit s'ouvre et le
@@ -137,25 +157,34 @@ INLET_Z = DUCT_BOTTOM + 4.5  # repere de hauteur de l'entree (debut du controle 
 # 56 mm2 au lieu de 62 : 3.6 m/s a 0,2 L/s. Pas plus longue : la levre du haut s'imprime en pont de 17 mm le long d'une
 # peau courbe (fleche 0.8 mm, 1.3 mm pour 24 mm de long), a juger sur l'eprouvette (outlet_coupon) avant la coque.
 OUTLET_LEN, OUTLET_RIB, OUTLET_COUNT = 20.5, 1.2, 1
-OUTLET_W = 3.4  # largeur horizontale de la goulotte au plancher du conduit, cote peau (hors OUTLET_WIDEN)
+# client : 4.4, le plus large qui garde 3 mm entre la goulotte et la chambre ; 70 mm2 de section droite
+OUTLET_W = 4.4 if CLIENT else 3.4  # largeur horizontale de la goulotte au plancher du conduit, cote peau (hors OUTLET_WIDEN)
 OUTLET_NOSE = 0.5
 # goulotte elargie de 0.2 mm de chaque cote : ses faces croisent franchement les parois du conduit (aretes communes au
 # plancher, la coque n'etait plus un solide valide avec le conduit a 3.15 mm)
 OUTLET_WIDEN = 0.2
 OUTLET_SIN = STEEP / math.hypot(1.0, STEEP)  # section droite de la goulotte = largeur horizontale x OUTLET_SIN
-CORBEL_TOP = DUCT_BOTTOM - 1.6  # plancher du conduit garde 1.6 mm
+CORBEL_TOP = DUCT_LOW - 1.6  # plancher du conduit garde 1.6 mm
 CORBEL_BOTTOM = CORBEL_TOP - CORBEL
 
 # ---------- arriere, baie, couvercle ----------
 BAY_DEPTH = 10.5
-FLOOR_TOP = Z_RF + BAY_DEPTH + WALL
-FLOOR_RIB = 1.5
+MIC_FLOOR = Z_RF + BAY_DEPTH + WALL  # fond de la version lumiere ; le micro garde cette hauteur dans les deux variantes
+# client : plus de baie, le fond de la chambre est le dos de la coque (3 mm, 0.6 de plus pour le chanfrein du dos), pose
+# sur le plateau : ni nervures ni pont (0.6 laissait 2.95 mm entre le coin de la chambre et le chanfrein)
+FLOOR_TOP = Z_END + WALL + 0.8 if CLIENT else MIC_FLOOR
+FLOOR_RIB = 0.0 if CLIENT else 1.5
+BACK_CHAMFER = 1.2  # client : le dos s'imprime sur le plateau, un conge y ferait un surplomb des la premiere couche
 FOAM_LAYER = 10.0  # plaque du commerce de 10 mm (fond, manchon)
 FOAM_DISC_T = 2 * FOAM_LAYER
 LINER_T = 10.0
 # section d'air libre le long de l'axe, de l'entree au coussin : 20 fois celle du conduit. Le seuil etait a
 # 1200 avec le micro a plat ; debout au centre, il traverse la zone du manchon (1130 mm2 libres autour de lui)
 MIN_PASSAGE = 1000.0
+if CLIENT:
+    # la chambre se resserre le long du second tour, au niveau du bas du micro : 950 mm2 libres, 14 fois le conduit de
+    # 67 mm2 (perte de charge 0.5 % de la sienne)
+    MIN_PASSAGE = 900.0
 # 3.2 depuis le 24 nov. 2026 (2.6 avant) : le filament LED nOOds fait 1.7 x 1.9 mm (guide Adafruit) et doit pouvoir
 # descendre lui-meme a la baie, vrille d'un quart de tour au coude (il ne plie pas sur sa largeur)
 TUNNEL_D = 3.2
@@ -312,6 +341,8 @@ def build_envelope():
     ruled = [ell(w, h, z) for w, h, z, _ in sections(FRONT_RULED)]
     front = front.union(wp(cq.Solid.makeLoft(ruled, True)))
     rear = loft_ellipses(sections(REAR_S))
+    if CLIENT:
+        rear = rear.faces("<Z").edges().chamfer(BACK_CHAMFER)
     log("enveloppe", t)
     return front, rear
 
@@ -557,22 +588,50 @@ def loft_wires(pairs):
     return wp(cq.Solid.makeLoft([sec_wire(z, d) for z, d in pairs], True))
 
 
-def build_duct():
-    z_flat = DUCT_TOP - DUCT_ROOF_H
-    mid, ext = sum(DUCT) / 2, 0.3
-    z_ext = DUCT_TOP + STEEP * ext
+def lean(z):
+    """Retrait horizontal qui donne 1 mm de paroi vraie a la hauteur z : la peau rentre vers l'arriere."""
+    return 1 / math.cos(math.atan(slope(s_of(z))))
+
+
+def duct_off(z, tour2):
+    """Retraits (cote peau, cote chambre) des flancs d'un tour a la hauteur z. La peau penche de 25 deg au bas du second
+    tour : a retrait constant, sa paroi exterieure tombait a 2.84 mm ; il garde 3.15 mm de paroi vraie et sa largeur."""
+    return (DUCT[0] * lean(z), DUCT[0] * lean(z) + DUCT[1] - DUCT[0]) if tour2 else DUCT
+
+
+def build_duct(z_top=DUCT_TOP, dam=(-DAM / 2, DAM / 2)):
+    z_bot, z_flat = z_top - DUCT_H, z_top - DUCT_ROOF_H
+    (o0, i0), (o1, i1) = (duct_off(z, z_top < DUCT_TOP) for z in (z_bot, z_flat))
+    mid, ext = (o1 + i1) / 2, 0.3
+    z_ext = z_top + STEEP * ext
     # les deux pans sont prolonges au-dela du faite : leur intersection donne une arete vive
-    outer = loft_wires([(DUCT_BOTTOM, DUCT[0]), (z_flat, DUCT[0]), (z_ext, mid + ext)])
-    inner = loft_wires([(DUCT_BOTTOM - 1.0, DUCT[1]), (z_flat, DUCT[1]), (z_ext, mid - ext)])
-    return outer.cut(inner).cut(box(-DAM / 2, DAM / 2, -60, -10, DUCT_BOTTOM - 2, 2))
+    outer = loft_wires([(z_bot, o0), (z_flat, o1), (z_ext, mid + ext)])
+    inner = loft_wires([(z_bot - 1.0, i0), (z_flat, i1), (z_ext, mid - ext)])
+    return outer.cut(inner).cut(box(dam[0], dam[1], -60, -10, z_bot - 2, z_top + 7.2))
 
 
-INLET_S = DAM / 2 + 1.0 + INLET_D / 2  # cote x > 0 du barrage
+def build_duct2():
+    return build_duct(DUCT2_TOP, DAM2)
+
+
+def build_riser():
+    """Remontee du second tour dans le premier : le plancher qui les separe s'ouvre sur RISER mm contre le barrage.
+    0.15 mm plus etroite que les conduits : ses flancs ne se confondent pas avec les leurs."""
+    z0, z1 = DUCT2_TOP - DUCT_ROOF_H - 0.5, DUCT_BOTTOM + 0.5
+    prism = loft_wires([(z0, DUCT[0] + 0.15), (z1, DUCT[0] + 0.15)]).cut(loft_wires([(z0 - 1.0, DUCT[1] - 0.15), (z1 + 1.0, DUCT[1] - 0.15)]))
+    return prism.intersect(box(DAM / 2, DAM / 2 + RISER, -60, -10, z0 - 2, z1 + 2))
+
+
+INLET_S = -38.5 if CLIENT else DAM / 2 + 1.0 + INLET_D / 2  # cote x > 0 du barrage ; client : second tour, apres son barrage
 OUTLET_S = [-(DAM / 2 + 1.0 + OUTLET_LEN / 2 + i * (OUTLET_LEN + OUTLET_RIB)) for i in range(OUTLET_COUNT)]
 
 
-INLET_W, INLET_RECT = 8.0, 3.5
-INLET_BOTTOM = DUCT_BOTTOM + 0.33
+INLET_W, INLET_RECT = 8.0, 6.0 if CLIENT else 3.5  # client : 68.8 mm2, la section du conduit
+INLET_BOTTOM = DUCT_LOW + 0.33
+# amortisseur (client) : trou de 15 mm2 du debut du premier tour (au-dessus de la remontee, milieu du trajet) vers la
+# poche de mousse derriere la plaque du micro
+DAMPER_S, DAMPER_W, DAMPER_RECT = 9.0, 4.0, 2.5
+DAMPER_BOTTOM = DUCT_BOTTOM + 0.5
 INLET_AREA = INLET_W * INLET_RECT + INLET_W * STEEP * INLET_W / 4
 
 
@@ -587,17 +646,28 @@ def skin_inset(t, z):
     return ((a - az) * n[0] * math.cos(t) + (b - bz) * n[1] * math.sin(t)) / math.hypot(*n)
 
 
-def build_inlet():
-    """Entree en pentagone : flancs verticaux, toit a 38 deg dont le faite reste sous le toit
+def build_port(s, zb, w, rect, reach=None):
+    """Passage en pentagone a travers la cloison : flancs verticaux, toit a 38 deg dont le faite reste sous le toit
     interieur du conduit (sinon poche dans le toit, qu'Orca supporte)."""
-    zb, zr = INLET_BOTTOM, INLET_BOTTOM + INLET_RECT
-    t = t_at(CENTER_TABLE, INLET_S)
-    y0 = DUCT[1] - 0.6  # dans le vide du conduit
-    y1 = CAV_JOINT + skin_inset(t, CORBEL_TOP) + 1.0  # 1 mm dans le vide de la chambre, au plus loin de la cloison
+    zr = zb + rect
+    t = t_at(CENTER_TABLE, s)
+    # dans le vide du conduit ; client : la cloison du second tour suit la peau, qui rentre vers l'arriere
+    y0 = DUCT[1] - 0.6 + (skin_inset(t, zr + STEEP * w / 2) if CLIENT else 0.0)
+    # 1 mm dans le vide de la chambre, au plus loin de la cloison ; reach : arret a cette distance derriere la cloison
+    # (client : la cloison, d'epaisseur vraie constante, est jusqu'a 0.8 mm plus loin de la peau)
+    y1 = CAV_JOINT + (0.8 if CLIENT else 0.0) + (skin_inset(t, CORBEL_TOP) + 1.0 if reach is None else skin_inset(t, zb) + reach)
     port = (cq.Workplane("XZ", origin=(0, y0, 0))
-            .polyline([(-INLET_W / 2, zb), (INLET_W / 2, zb), (INLET_W / 2, zr), (0, zr + STEEP * INLET_W / 2), (-INLET_W / 2, zr)])
+            .polyline([(-w / 2, zb), (w / 2, zb), (w / 2, zr), (0, zr + STEEP * w / 2), (-w / 2, zr)])
             .close().extrude(-(y1 - y0)))
     return place(port, t)
+
+
+def build_inlet():
+    return build_port(INLET_S, INLET_BOTTOM, INLET_W, INLET_RECT)
+
+
+def build_damper_port():
+    return build_port(DAMPER_S, DAMPER_BOTTOM, DAMPER_W, DAMPER_RECT, reach=2.0)
 
 
 def chute_edges():
@@ -758,12 +828,24 @@ def build_tunnel_rib():
 
 # ================= coque arriere (imprimee face arriere sur le plateau) =================
 
-def rear_cavity_tool():
-    a, b = outer_profile(s_of(CORBEL_BOTTOM))
-    k = inset(s_of(CORBEL_BOTTOM), WALL)
-    lower = loft_ellipses(sections([s_of(FLOOR_TOP), s_of((FLOOR_TOP + CORBEL_BOTTOM) / 2), s_of(CORBEL_BOTTOM)], WALL))
-    corbel = wp(cq.Solid.makeLoft([sec_wire(CORBEL_BOTTOM, k), sec_wire(CORBEL_TOP, CAV_JOINT)], True))
-    return lower.union(corbel).union(band(CAV_JOINT, CORBEL_TOP, 0.5))
+def rear_cavity_tool(shrink=0.0):
+    """shrink : cavite retrecie d'autant (poche de l'amortisseur : aucune face confondue avec la paroi)."""
+    k = inset(s_of(CORBEL_BOTTOM), WALL + shrink)
+    if not CLIENT:
+        lower = loft_ellipses(sections([s_of(FLOOR_TOP), s_of((FLOOR_TOP + CORBEL_BOTTOM) / 2), s_of(CORBEL_BOTTOM)], WALL))
+        corbel = wp(cq.Solid.makeLoft([sec_wire(CORBEL_BOTTOM, k), sec_wire(CORBEL_TOP, CAV_JOINT)], True))
+        return lower.union(corbel).union(band(CAV_JOINT, CORBEL_TOP, 0.5))
+    # client : bande de 39 mm de haut. Reglee d'un seul tenant, elle s'ecarterait de 2 mm de la peau bombee (12 cm3 de
+    # chambre perdus) ; coupee aux memes hauteurs que les flancs des deux tours, la cloison garde son epaisseur.
+    # Un seul solide regle, du fond au joint : en trois morceaux, le bas (3.5 mm de haut) ne fusionnait pas toujours
+    # avec le chanfrein et les unions suivantes rendaient une coque fausse (21 dec. 2026)
+    zm = (FLOOR_TOP + CORBEL_BOTTOM) / 2
+    # cloison conduit / chambre : la meme epaisseur vraie partout (2.55 mm), mesuree en normale comme les flancs
+    off = lambda z, zd, tour2: duct_off(zd, tour2)[1] + (CAV_JOINT - DUCT[1]) * lean(z) + 0.05 + shrink
+    band_ = [(CORBEL_TOP, off(CORBEL_TOP, DUCT_LOW, True))] + [(z, off(z, z, True)) for z in (DUCT_LOW, DUCT2_TOP - DUCT_ROOF_H)] \
+        + [(z, off(z, z, False)) for z in (DUCT_BOTTOM, DUCT_TOP - DUCT_ROOF_H)] + [(0.5, CAV_JOINT + shrink)]
+    # 0.25 de plus au fond : le chanfrein du dos rabotait le coin a 2.95 mm
+    return loft_wires([(z, inset(s_of(z), WALL + 0.25 + shrink)) for z in (FLOOR_TOP, zm)] + [(CORBEL_BOTTOM, k)] + band_)
 
 
 def build_floor_features():
@@ -783,6 +865,10 @@ def cavity_half_axes(z):
     """Demi-axes de la cavite arriere a z (sous la bande du conduit)."""
     a, b = outer_profile(s_of(z))
     k = inset(s_of(z), WALL)
+    if CLIENT and CORBEL_BOTTOM <= z <= CORBEL_TOP:  # la cavite y est reglee entre ses deux sections
+        f = (z - CORBEL_BOTTOM) / CORBEL
+        (a0, b0), (a1, b1), k0 = outer_profile(s_of(CORBEL_BOTTOM)), outer_profile(s_of(CORBEL_TOP)), inset(s_of(CORBEL_BOTTOM), WALL)
+        return a0 - k0 + f * (a1 - CAV_JOINT - a0 + k0), b0 - k0 + f * (b1 - CAV_JOINT - b0 + k0)
     extra = max(0.0, (z - CORBEL_BOTTOM)) if z < CORBEL_TOP else CAV_JOINT
     return a - k - extra, b - k - extra
 
@@ -868,19 +954,46 @@ def cover_nut_cut():
     return union_all(out)
 
 
+# Poche de l'amortisseur (client) : un bloc derriere la plaque du micro, a 6 h, qui la relie a la paroi (la plaque monte
+# maintenant de 39 mm depuis le dos) et loge une bande de mousse de 10 x 7 x 20 mm, glissee par le haut, capot retire.
+# Le trou DAMPER debouche au bas de la poche : l'air du milieu du conduit ne rejoint la chambre qu'a travers 16 mm de
+# mousse (environ 5e6 Pa.s/m3 pour une mousse de 12 000 Pa.s/m2 ; plage utile au modele : 2e6 a 2e7).
+DAMPER_X = (3.0, 15.0)
+DAMPER_FLOOR = DAMPER_BOTTOM - 0.8
+DAMPER_FRONT = -13.6  # face cote micro au-dessus de la plaque : 0.6 mm sous la jupe de la bonnette (ovale de 26 mm)
+DAMPER_TOP = -2.0
+
+
+def build_damper():
+    (x0, x1), top = DAMPER_X, mount_top()
+    yb = MOUNT_FACE_Y - MOUNT_T + 0.5  # dans la plaque
+    zc = DAMPER_FLOOR - 1.5 - STEEP * 11.2  # le dessous part de la plaque et monte a 38 deg : il atteint la paroi sous la poche
+    low = cq.Workplane("YZ", origin=(x0, 0, 0)).polyline([(yb, zc), (yb - (top - zc) / STEEP, top), (yb, top)]).close().extrude(x1 - x0)
+    high = box(x0, x1, -45, DAMPER_FRONT, top - 0.5, DAMPER_TOP)
+    pocket = box(x0 + 1.5, x1 - 1.5, -45, DAMPER_FRONT - 1.5, DAMPER_FLOOR, 1.0).intersect(rear_cavity_tool(0.02))
+    return low.union(high).cut(pocket)
+
+
 def build_rear(rear_env):
     t = time.perf_counter()
-    env = rear_env.intersect(box(-70, 70, -70, 70, Z_RF, 0))
+    env = rear_env.intersect(box(-70, 70, -70, 70, Z_END - 1 if CLIENT else Z_RF, 0))
     log("  enveloppe arriere", t)
     shell = env.cut(rear_cavity_tool())
     log("  cavite arriere", t)
-    shell = shell.union(build_rear_bosses()).union(build_tunnel_rib().intersect(env))
+    shell = shell.union(build_rear_bosses())
     # le disque de mousse est retenu par le chanfrein a 45 deg sous le conduit (pas de taquets)
-    shell = shell.union(build_floor_features()).union(build_mic_mount())
+    if CLIENT:
+        shell = shell.union(build_damper().intersect(env)).union(build_mic_mount())
+    else:
+        shell = shell.union(build_tunnel_rib().intersect(env)).union(build_floor_features()).union(build_mic_mount())
     shell = shell.union(ring(TONGUE[0], TONGUE[1], -0.5, TONGUE[2]))
     log("  ajouts arriere", t)
     shell = shell.cut(build_duct()).cut(build_inlet()).cut(build_outlet())
     log("  conduit, entree, sortie", t)
+    if CLIENT:
+        shell = shell.cut(build_duct2()).cut(build_riser()).cut(build_damper_port()).cut(rear_screw_cut())
+        log("coque arriere", t)
+        return shell
     shell = shell.cut(ring(-1.0, REBATE, -RING_H, 1)).cut(ring(LED_CH[0], LED_CH[1], -LED_CH[2], 1))
     shell = shell.cut(rear_screw_cut()).cut(build_tunnel())
     shell = shell.cut(bay_cut()).cut(cover_nut_cut())
@@ -945,7 +1058,7 @@ def saddle_placed():
 # bas du boitier juste au-dessus des nervures du fond : les deux couches de mousse sont entaillees autour du micro.
 # Abaisse de 20 mm le 23 nov. 2026, pour eloigner la bonnette des levres sans allonger le corps (voir AIR_GAP). Le
 # disque d'acier est recoupe sous le micro (mic_disc) : la partie qui porte l'aimant ne change pas
-MIC_Z0 = FLOOR_TOP + FLOOR_RIB + MIC_CLEARANCE  # 1 mm au-dessus des nervures, comme partout ailleurs
+MIC_Z0 = MIC_FLOOR + 1.5 + MIC_CLEARANCE  # 1 mm au-dessus des nervures (1.5) de la version lumiere, comme partout ailleurs
 MIC_ZC = MIC_Z0 + v0.MIC_SIZE[1] / 2
 MOUNT_FACE_Y = MIC_YC - v0.MIC_SIZE[2] / 2 - v0.MIC_STEEL_DISC_THICKNESS  # face de la plaque qui porte le disque
 
@@ -1048,16 +1161,33 @@ def disc_layer_shape():
     du micro, le micro lui-meme, le tunnel des fils et l'entree du conduit. Les deux couches sont identiques."""
     zj = FLOOR_TOP + FLOOR_RIB + FOAM_LAYER
     a, b = cavity_half_axes(zj)
-    ib = build_inlet().val().BoundingBox()
     half = max(MOUNT_W, v0.MIC_STEEL_DISC_DIAMETER) / 2 + 0.3  # le disque de 30 mm deborde de la plaque de 28
+    if CLIENT:
+        # le fond est un puits de 47 x 33 mm sous le micro, qui retient la mousse ; la plaque du micro le barre presque
+        # d'un bord a l'autre : la couche s'arrete droit devant elle et son disque d'acier (bord droit sur toute la largeur)
+        return a - 0.5, b - 0.5, (-a, a, MOUNT_FACE_Y + v0.MIC_STEEL_DISC_THICKNESS + 0.5)
+    ib = build_inlet().val().BoundingBox()
     # l'encoche va jusque devant le micro, qui traverse les deux couches jusqu'aux nervures du fond
     notch = (MIC_XC - half, max(ib.xmax + 1.0, MIC_XC + half), mic_box().val().BoundingBox().ymax + 0.5)
     return a - 0.5, b - 0.5, notch
 
 
+def disc_notches():
+    """Encoches droites d'une couche du fond : (x0, x1, y) retire tout ce qui est sous y entre x0 et x1."""
+    a, b, notch = disc_layer_shape()
+    if not CLIENT:
+        return [notch]
+    # coin de 7 h 30 : la couche du haut couvrirait le bas de l'entree du second tour sur 5 mm
+    ib = build_inlet().intersect(rear_cavity_tool()).val().BoundingBox()
+    return [notch, (-a - 1.0, ib.xmax + 1.0, ib.ymax + 1.0)]
+
+
 def disc_layer(z0, h=FOAM_LAYER):
-    a, b, (nx0, nx1, ny) = disc_layer_shape()
-    return eprism(2 * a, 2 * b, z0, z0 + h).cut(box(nx0, nx1, -60, ny, z0 - 1, z0 + h + 1))
+    a, b, _ = disc_layer_shape()
+    layer = eprism(2 * a, 2 * b, z0, z0 + h)
+    for nx0, nx1, ny in disc_notches():
+        layer = layer.cut(box(nx0, nx1, -60, ny, z0 - 1, z0 + h + 1))
+    return layer
 
 
 def build_foam_disc(rear=None):
@@ -1069,6 +1199,14 @@ def build_foam_disc(rear=None):
 
 
 def build_refs():
+    refs = _build_refs()
+    return {k: v for k, v in refs.items() if k not in CLIENT_DROPS} if CLIENT else refs
+
+
+CLIENT_DROPS = ("led-filament", "battery", "charger", "switch", "cover-screws", "cover-nuts")
+
+
+def _build_refs():
     lipo, charger, switch = bay_boxes()
     # shortcut: coussin retaille au contour de l'assise (2 mm de moins par cote), le cylindre de 53 mm ne couvre pas
     # ses 108 mm ; a reprendre si un controle porte un jour sur le bord du coussin
@@ -1146,6 +1284,11 @@ def duct_metrics(duct, outlet):
     area = vol(duct.intersect(box(-0.5, 0.5, 0, 60, -40, 5))) / 1.0
     # section droite des goulottes : coupe horizontale juste sous le plancher du conduit, ramenee a la normale de la pente
     floor_cut = vol(outlet.intersect(box(-70, 70, -70, 0, DUCT_BOTTOM - 0.25, DUCT_BOTTOM - 0.15))) / 0.1
+    if CLIENT:  # trajet : entree (second tour, a rebours) -> remontee contre le barrage -> premier tour -> sortie
+        a2, b2 = outer_profile(s_of(DUCT2_TOP - DUCT_H / 2))
+        lap2 = ellipse_arc_length(a2, b2, sum(DUCT) / 2)
+        riser = DAM / 2 + RISER / 2
+        inlet_to_first = inlet_to_centroid = (lap2 - lap2 / CENTER_TABLE[-1][0] * (riser - INLET_S)) + (lap - k * (riser - out_c))
     return {"section_mm2": round(area, 2), "lap_mm": round(lap, 1), "channel_dam_to_dam_mm": round(channel, 1),
             "inlet_to_first_outlet_mm": round(inlet_to_first, 1), "inlet_to_outlet_centroid_mm": round(inlet_to_centroid, 1),
             "inlet_area_mm2": round(INLET_AREA, 1), "outlet_count": OUTLET_COUNT,
@@ -1194,7 +1337,7 @@ def curvature_check(env_faces):
 
 def export():
     t0 = time.perf_counter()
-    out = HERE / "out" / "v3-galet"
+    out = HERE / "out" / OUT_NAME
     web = out / "web"
     out.mkdir(parents=True, exist_ok=True)
     web.mkdir(exist_ok=True)
@@ -1202,9 +1345,13 @@ def export():
     comp = cp.check()
 
     front_env, rear_env = build_envelope()
-    front, rear, cover = build_front(front_env), build_rear(rear_env), build_cover(rear_env)
-    ring_, insert = build_ring(), saddle_placed()
-    parts = {"front": front, "rear": rear, "cover": cover, "ring": ring_, "assise-col": insert}
+    front, rear, insert = build_front(front_env), build_rear(rear_env), saddle_placed()
+    if CLIENT:  # ni trappe ni anneau : la coque arriere est d'une piece
+        parts = {"front": front, "rear": rear, "assise-col": insert}
+    else:
+        cover, ring_ = build_cover(rear_env), build_ring()
+        parts = {"front": front, "rear": rear, "cover": cover, "ring": ring_, "assise-col": insert}
+    shells = [p for n, p in parts.items() if n != "assise-col"]  # le corps, sans le col
     for n, p in parts.items():
         assert p.val().isValid() and p.solids().size() == 1, n
     # anneau : amincir la paroi lumineuse ne change aucune face de serrage (face haute et nervures, face basse, face
@@ -1212,16 +1359,16 @@ def export():
     thin = build_ring(light=0.8)
     for name, zone in (("haut", box(-90, 90, -90, 90, -0.02 - RING_LIP + 0.05, 1)), ("bas", box(-90, 90, -90, 90, -RING_H - 1, -RING_H + RING_LIFT + RING_LIP - 0.05)),
                        ("exterieur", ring(-1.0, 0.75, -RING_H - 1, 1))):
-        assert abs(vol(ring_.intersect(zone)) - vol(thin.intersect(zone))) < 1e-3, f"anneau aminci : face de serrage {name} modifiee"
+        assert CLIENT or abs(vol(ring_.intersect(zone)) - vol(thin.intersect(zone))) < 1e-3, f"anneau aminci : face de serrage {name} modifiee"
     t = time.perf_counter()
     refs = build_refs()
     refs["foam-disc"] = build_foam_disc(rear)
     log("corps de reference", t)
 
     # --- enveloppe et longueur
-    body = front.union(rear).union(cover).union(ring_)
+    body = union_all(shells)
     bb = body.val().BoundingBox()
-    m = {"profile": PROFILE, "joint_s": JOINT_S,
+    m = {"variant": "client" if CLIENT else "lumiere", "profile": PROFILE, "joint_s": JOINT_S,
          "envelope_mm": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
          "length_with_collar_mm": round(insert.val().BoundingBox().zmax - bb.zmin, 1),  # crete du col sur les cotes comprise
          "palm_section_mm": [2 * EJ[0], 2 * EJ[1]], "seat_mm": [round(2 * outer_profile(S_SEAT)[0], 1), round(2 * outer_profile(S_SEAT)[1], 1)]}
@@ -1240,7 +1387,10 @@ def export():
     # y laissaient une face invalide dans le STEP du volume d'air, refuse par cad/check_exports.py (0.4 cm3 en moins)
     plugs = union_all(cq.Workplane("XY", origin=(x, y, -(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.1))).circle(cp.SCREW[0] / 2 + 0.05)
                       .extrude(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.1 + cp.FRONT_SEAT_Z - 0.35) for x, y in screw_xy())
-    cav = cav.cut(front).cut(rear).cut(insert).cut(build_tunnel()).cut(refs["mic"]).cut(refs["mic-disc"]).cut(plugs)
+    cav = cav.cut(front).cut(rear).cut(insert)
+    if not CLIENT:
+        cav = cav.cut(build_tunnel())
+    cav = cav.cut(refs["mic"]).cut(refs["mic-disc"]).cut(plugs)
     v_cav = vol(cav) / 1000
     foam = {k: vol(refs[k]) / 1000 for k in ("foam-disc", "foam-liner")}
     v_foam = sum(foam.values())
@@ -1272,19 +1422,23 @@ def export():
     dm = duct_metrics(duct, outlet)
     m["duct"] = dm
     print("conduit", dm, flush=True)
-    assert 40.0 <= dm["section_mm2"] <= 44.0, dm
+    assert (64.0 <= dm["section_mm2"] <= 70.0) if CLIENT else (40.0 <= dm["section_mm2"] <= 44.0), dm
     assert dm["channel_dam_to_dam_mm"] >= 175.0, dm
-    assert dm["inlet_area_mm2"] >= 48.0 and DAM >= 5.0
+    assert dm["inlet_area_mm2"] >= (dm["section_mm2"] if CLIENT else 48.0) and DAM >= 5.0
     # sortie plus large que le conduit : la masse acoustique reste portee par le conduit, l'air y ralentit
-    assert dm["outlet_min_section_mm2"] >= 1.25 * dm["section_mm2"], dm
+    # (client : a peine plus large, 3 mm de paroi vers la chambre obligent ; l'air y va deja 20 % moins vite qu'en v17)
+    assert dm["outlet_min_section_mm2"] >= (1.0 if CLIENT else 1.25) * dm["section_mm2"], dm
     # ouvertures reelles : les outils doivent traverser les parois, mesure sur les surfaces qu'ils percent
     z_flat = DUCT_TOP - DUCT_ROOF_H
     inlet = build_inlet()
     z_lip, _, z_s = outlet_lip()
+    # tour ou debouche l'entree, et hauteurs de ses flancs droits (la cloison y est reglee entre ces deux hauteurs)
+    duct_in = build_duct2() if CLIENT else duct
+    zi0, zi1 = (DUCT_LOW, DUCT2_TOP - DUCT_ROOF_H) if CLIENT else (DUCT_BOTTOM - 1.0, z_flat)
     op = {"sortie_a_la_peau": wall_section(outlet, 0.0, z_lip - 8.0, z_s + 1.0),
           "sortie_au_plancher_du_conduit": dm["outlet_floor_opening_mm2"],
-          "entree_a_la_paroi_du_conduit": wall_section(inlet, DUCT[1], DUCT_BOTTOM - 1.0, z_flat),
-          "entree_a_la_paroi_de_la_chambre": wall_section(inlet, CAV_JOINT - 0.1, CORBEL_TOP, 0.5)}
+          "entree_a_la_paroi_du_conduit": wall_section(inlet, DUCT[1], zi0, zi1),
+          "entree_a_la_paroi_de_la_chambre": wall_section(inlet, CAV_JOINT - 0.1, *((zi0, zi1) if CLIENT else (CORBEL_TOP, 0.5)))}
     dm["wall_openings_mm2"] = {k: round(v, 1) for k, v in op.items()}
     print("ouvertures", dm["wall_openings_mm2"], flush=True)
     # a la peau, la goulotte coupee en biais et le nez donnent une ouverture plus grande que sa section droite
@@ -1292,10 +1446,25 @@ def export():
     assert all(abs(op[k] / dm["inlet_area_mm2"] - 1) < 0.05 for k in ("entree_a_la_paroi_du_conduit", "entree_a_la_paroi_de_la_chambre")), op
     # et ils debouchent dans les vides : un volume commun franc avec le conduit et la chambre
     assert vol(outlet.intersect(duct)) > 20.0, "sortie borgne"
-    assert vol(inlet.intersect(duct)) > 20.0 and vol(inlet.intersect(rear_cavity_tool())) > 20.0, "entree borgne"
+    assert vol(inlet.intersect(duct_in)) > 20.0 and vol(inlet.intersect(rear_cavity_tool())) > 20.0, "entree borgne"
     assert vol(duct.intersect(box(-DAM / 2 + 0.01, DAM / 2 - 0.01, -60, 0, -30, 5))) < 1e-6, "barrage"
-    if dm["inlet_to_outlet_centroid_mm"] < 175.0:
-        warn.append(f"longueur entree -> centre de la sortie {dm['inlet_to_outlet_centroid_mm']} mm < 175 (canal barrage a barrage {dm['channel_dam_to_dam_mm']})")
+    openings = inlet  # passages voulus entre la chambre et l'event
+    if CLIENT:
+        riser, dport = build_riser(), build_damper_port()
+        assert vol(duct_in.intersect(box(DAM2[0] + 0.01, DAM2[1] - 0.01, -60, -10, -45, -15))) < 1e-6, "barrage du second tour"
+        assert vol(riser.intersect(duct)) > 20.0 and vol(riser.intersect(duct_in)) > 20.0, "remontee borgne"
+        pocket = rear_cavity_tool().cut(rear).intersect(box(DAMPER_X[0], DAMPER_X[1], -45, DAMPER_FRONT, DAMPER_FLOOR - 0.5, DAMPER_TOP))
+        assert vol(dport.intersect(duct)) > 3.0 and vol(dport.intersect(pocket)) > 3.0, "trou de l'amortisseur borgne"
+        # la goulotte de sortie traverse le barrage du second tour ; l'entree reste sous le plancher du premier
+        cross = {"sortie_second_tour": min_distance(outlet, duct_in), "entree_premier_tour": min_distance(inlet, duct),
+                 "poche_mm3": round(vol(pocket)), "poche_section_mm2": round(vol(pocket.intersect(box(-50, 50, -50, 50, -12.0, -11.0))), 1)}
+        dm["client"] = {k: round(v, 2) for k, v in cross.items()}
+        print("client", dm["client"], flush=True)
+        assert cross["sortie_second_tour"] >= 2.5 and cross["entree_premier_tour"] >= 1.5, cross
+        duct, openings = union_all([duct, duct_in, riser]), inlet.union(dport)
+    need = 300.0 if CLIENT else 175.0  # client : le barrage du second tour, que traverse la goulotte, prend 33 mm
+    if dm["inlet_to_outlet_centroid_mm"] < need:
+        warn.append(f"longueur entree -> centre de la sortie {dm['inlet_to_outlet_centroid_mm']} mm < {need:g} (canal barrage a barrage {dm['channel_dam_to_dam_mm']})")
     log("conduit", t)
 
     # --- parois minimales (distances 3D entre volumes d'air)
@@ -1303,16 +1472,17 @@ def export():
     env = front_env.union(rear_env)
     outside = box(-90, 90, -90, 90, Z_END - 10, Z_SEAT - 1.5).cut(env)
     # sortie exclue des deux cotes : la distance mesuree est alors la paroi autour d'elle
-    outside = union_all([outside, ring(0.0, REBATE, -RING_H, 0.01),
-                         ring(LED_CH[0], LED_CH[1], -LED_CH[2], 0.01), build_tunnel(), bay_cut().intersect(env)])
+    if not CLIENT:
+        outside = union_all([outside, ring(0.0, REBATE, -RING_H, 0.01),
+                             ring(LED_CH[0], LED_CH[1], -LED_CH[2], 0.01), build_tunnel(), bay_cut().intersect(env)])
     cav_chk = cav.intersect(box(-90, 90, -90, 90, -80, Z_SEAT - 4.5))
     walls = {"cavity_to_outside": min_distance(cav_chk, outside), "duct_to_outside": min_distance(duct, outside),
-             "duct_to_cavity": min_distance(duct, cav.cut(inlet)), "outlet_to_cavity": min_distance(outlet, cav.cut(inlet))}
+             "duct_to_cavity": min_distance(duct, cav.cut(openings)), "outlet_to_cavity": min_distance(outlet, cav.cut(openings))}
     m["min_wall_mm"] = {k: round(v, 2) for k, v in walls.items()}
     if walls["cavity_to_outside"] < 3.0 - 0.05 or walls["duct_to_outside"] < 3.0 - 0.05:
         fail.append(f"paroi < 3 mm : {m['min_wall_mm']}")
     # paroi entre le micro et l'event : le son qui la traverse court-circuite le conduit
-    if walls["duct_to_cavity"] < CAV_JOINT - DUCT[1] - 0.05 or walls["outlet_to_cavity"] < 3.0 - 0.05:
+    if walls["duct_to_cavity"] < CAV_JOINT - DUCT[1] - 0.05 or walls["outlet_to_cavity"] < min(3.0, CAV_JOINT - DUCT[1]) - 0.05:
         fail.append(f"paroi micro / event trop fine : {m['min_wall_mm']}")
     log("parois", t)
 
@@ -1329,7 +1499,7 @@ def export():
     bbm = mic.val().BoundingBox()
     z_rim = PAD_BASE + COLLAR_HEIGHT  # crete du col au centre (plus haute sur les cotes)
     top_bonnet = bonnet.val().BoundingBox().zmax
-    xb, hard = MIC_XC + BONNET[0] / 2, union_all([front, insert, rear, ring_])
+    xb, hard = MIC_XC + BONNET[0] / 2, union_all(shells + [insert])
     band = lambda z0: [box(-xb - FINGER, -xb - 0.01, bbm.ymin, bbm.ymax, z0, z_rim), box(xb + 0.01, xb + FINGER, bbm.ymin, bbm.ymax, z0, z_rim)]
     zf0 = bbm.zmax + 1.0
     while zf0 < top_bonnet and max(vol(b.intersect(hard)) for b in band(zf0)) > 0.01:
@@ -1338,14 +1508,14 @@ def export():
                "haut_de_la_bonnette_sous_la_crete_mm": round(z_rim - top_bonnet, 1)}
     # doigts adultes simules (bonnet_pinch) : la pince sur la bonnette, puis la sortie du micro tenu par elle, ne doivent
     # toucher aucune piece rigide ; la fourrure et le manchon sont souples (recouvrement releve)
-    rigid_f = {"capot": front, "coque": rear, "col": insert, "anneau": ring_, "micro": mic}
+    rigid_f = {"capot": front, "coque": rear, "col": insert, "micro": mic} | ({} if CLIENT else {"anneau": ring_})
     pinch, pinch_m = bonnet_pinch(), {}
     for fn, f in pinch.items():
         pinch_m[fn] = {"rigide": {n: round(vol(f.intersect(q)), 1) for n, q in rigid_f.items() if vol(f.intersect(q)) > 0.05},
                        "souple": {n: round(vol(f.intersect(q)), 1) for n, q in {"bonnette": bonnet, "manchon": refs["foam-liner"]}.items()
                                   if vol(f.intersect(q)) > 0.05}}
     hand = union_all(list(pinch.values()))
-    lift = {d: round(vol(hand.translate((0, 0, d)).intersect(union_all([front, rear, insert, ring_]))), 1) for d in (5.0, 15.0, 30.0, 60.0)}
+    lift = {d: round(vol(hand.translate((0, 0, d)).intersect(hard)), 1) for d in (5.0, 15.0, 30.0, 60.0)}
     fingers["pince_de_la_bonnette"] = {"doigts": pinch_m, "sortie_mm3": lift, "a_mm_sous_le_haut_des_poils": 5.0, "fourrure_ecrasee_mm": 3.0}
     if any(v["rigide"] for v in pinch_m.values()) or max(lift.values()) > 0.05:
         fail.append(f"doigts simules contre une piece rigide : {fingers['pince_de_la_bonnette']}")
@@ -1369,19 +1539,22 @@ def export():
     # --- joint et vis
     t = time.perf_counter()
     # les percages ne doivent rien crever : ni l'exterieur, ni la rainure du joint, ni le conduit, ni la baie
-    fs, rs, pil = front_screw_cut(), rear_screw_cut(), cover_nut_cut()
+    fs, rs = front_screw_cut(), rear_screw_cut()
     gaps = {"capot_vers_exterieur": min_distance(fs, outside), "capot_vers_rainure": min_distance(fs, ring(GROOVE[0], GROOVE[1], -1, GROOVE_DEPTH)),
             "capot_col_vers_exterieur": min_distance(col_screw_cut_front(), outside),
-            "coque_vers_exterieur": min_distance(rs, outside), "coque_vers_conduit": min_distance(rs, duct),
-            "trappe_vers_exterieur": min_distance(pil, box(-90, 90, -90, 90, Z_END - 10, Z_SEAT - 1.5).cut(env)), "trappe_vers_chambre": min_distance(pil, cav)}
+            "coque_vers_exterieur": min_distance(rs, outside), "coque_vers_conduit": min_distance(rs, duct)}
+    if not CLIENT:
+        pil = cover_nut_cut()
+        gaps |= {"trappe_vers_exterieur": min_distance(pil, box(-90, 90, -90, 90, Z_END - 10, Z_SEAT - 1.5).cut(env)), "trappe_vers_chambre": min_distance(pil, cav)}
     m["screw_walls_mm"] = {k: round(v, 2) for k, v in gaps.items()}
-    assert min(gaps["capot_vers_exterieur"], gaps["coque_vers_exterieur"], gaps["coque_vers_conduit"], gaps["trappe_vers_chambre"]) >= 1.5, m["screw_walls_mm"]
-    assert gaps["capot_vers_rainure"] >= 0.9 and gaps["trappe_vers_exterieur"] >= 1.5, m["screw_walls_mm"]
+    assert min(gaps["capot_vers_exterieur"], gaps["coque_vers_exterieur"], gaps["coque_vers_conduit"], gaps.get("trappe_vers_chambre", 9.0)) >= 1.5, m["screw_walls_mm"]
+    assert gaps["capot_vers_rainure"] >= 0.9 and gaps.get("trappe_vers_exterieur", 9.0) >= 1.5, m["screw_walls_mm"]
     assert gaps["capot_col_vers_exterieur"] >= 1.0, m["screw_walls_mm"]
-    # siege des vis de la trappe : 1 mm de matiere autour de la tete sur toute la hauteur sous le puits
-    seat = union_all(cq.Workplane("XY", origin=(x, y, COVER_HEAD_Z)).circle(cp.HEAD_WELL_R + 1.0).extrude(Z_RF - COVER_HEAD_Z) for x, y in COVER_SCREW_XY)
-    m["cover_seat_fill"] = round(vol(seat.intersect(build_cover(rear_env, holes=False))) / vol(seat), 4)
-    assert m["cover_seat_fill"] > 0.999, "siege d'une vis de trappe au bord de la peau"
+    if not CLIENT:
+        # siege des vis de la trappe : 1 mm de matiere autour de la tete sur toute la hauteur sous le puits
+        seat = union_all(cq.Workplane("XY", origin=(x, y, COVER_HEAD_Z)).circle(cp.HEAD_WELL_R + 1.0).extrude(Z_RF - COVER_HEAD_Z) for x, y in COVER_SCREW_XY)
+        m["cover_seat_fill"] = round(vol(seat.intersect(build_cover(rear_env, holes=False))) / vol(seat), 4)
+        assert m["cover_seat_fill"] > 0.999, "siege d'une vis de trappe au bord de la peau"
     # pose : un cylindre du diametre de la rondelle (+ 0.2), de chaque portee jusqu'au-dela du col, ne rencontre ni le
     # capot ni le manchon : vis et rondelle descendent jusqu'a leur portee, col retire
     z_s, z_top = cp.FRONT_SEAT_Z + 0.05, cp.FRONT_SEAT_Z + cp.WASHER[1] + cp.CAP_HEAD[1] + 0.05
@@ -1399,16 +1572,17 @@ def export():
     tip = {"joint": cp.FRONT_SEAT_Z + cp.WASHER[1] - cp.SCREW_LEN,
            "col": col_screw_tip_z()}
     hole_low = {"joint": -(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.0), "col": col_screw_tip_z() - 0.8}
-    m["screws"] = {"joint": len(screw_xy()), "trappe": len(COVER_SCREW_XY), "acces_tournevis_obstacle_mm3": {k: round(v, 2) for k, v in acc.items()},
+    m["screws"] = {"joint": len(screw_xy()), "trappe": 0 if CLIENT else len(COVER_SCREW_XY), "acces_tournevis_obstacle_mm3": {k: round(v, 2) for k, v in acc.items()},
                    "pointe_sous_l_ecrou_mm": {k: round(nut_low[k] - tip[k], 2) for k in tip},
                    "pointe_au_fond_du_percage_mm": {k: round(tip[k] - hole_low[k], 2) for k in tip}}
     assert acc["capot"] < 0.01 and acc["manchon"] < 0.01 and acc["cle_2_5mm_col_en_place"] < 0.01 and acc["cle_2_5mm_jeu_au_col_mm"] >= 1.0, acc
     assert all(1.0 <= nut_low[k] - tip[k] and tip[k] - hole_low[k] >= 0.3 for k in tip), m["screws"]
     # trappe, vis vers +z : pointe serree au-dessus de l'ecrou tire sur son plancher, et sous le plafond du logement
     c_tip = COVER_HEAD_Z + cp.SCREW_LEN
-    m["screws"]["trappe_pointe_au_dessus_de_l_ecrou_mm"] = round(c_tip - (COVER_NUT_Z + 2.4), 2)
-    m["screws"]["trappe_pointe_sous_le_plafond_mm"] = round(COVER_NUT_Z + COVER_NUT_H - c_tip, 2)
-    assert c_tip - (COVER_NUT_Z + 2.4) >= 1.0 and COVER_NUT_Z + COVER_NUT_H - c_tip >= 0.3, m["screws"]
+    if not CLIENT:
+        m["screws"]["trappe_pointe_au_dessus_de_l_ecrou_mm"] = round(c_tip - (COVER_NUT_Z + 2.4), 2)
+        m["screws"]["trappe_pointe_sous_le_plafond_mm"] = round(COVER_NUT_Z + COVER_NUT_H - c_tip, 2)
+        assert c_tip - (COVER_NUT_Z + 2.4) >= 1.0 and COVER_NUT_Z + COVER_NUT_H - c_tip >= 0.3, m["screws"]
     # col : 1 mm de col plein autour du puits de chaque vis, du dos jusqu'au haut de la tete, et la tete sous l'assise
     body = cp.body_saddle()
     hh = COL_SEAT_Z + cp.WASHER[1] + cp.CAP_HEAD[1]
@@ -1417,7 +1591,7 @@ def export():
     m["col_screw_wall_fill"] = round(vol(shell_.intersect(body)) / vol(shell_), 4)
     assert m["col_screw_wall_fill"] > 0.999, "puits d'une vis du col au bord du col, ou tete au-dessus de l'assise"
     assert len(screw_xy()) == 4 and refs["joint-screws"].solids().size() == 4 and refs["joint-nuts"].solids().size() == 4
-    assert refs["cover-screws"].solids().size() == 2 and refs["cover-nuts"].solids().size() == 2
+    assert CLIENT or refs["cover-screws"].solids().size() == 2 and refs["cover-nuts"].solids().size() == 2
     log("vis", t)
 
     # --- interferences deux a deux
@@ -1446,8 +1620,9 @@ def export():
     # capot visse : le micro, bonnette en place, sort droit par la bouche, ou se decolle d'abord du disque
     # vers l'avant (+y), ou 4 mm suffisent a liberer l'aimant
     pulls = {"capot_avant_et_col_micro_en_place": (front.union(insert), stays, (0, 0, 1)),
-             "micro_et_bonnette_par_la_bouche": (mic_on, held, (0, 0, 1)), "micro_et_bonnette_decolles": (mic_on, held, (0, 1, 0)),
-             "trappe": (cover, rear, (0, 0, -1))}
+             "micro_et_bonnette_par_la_bouche": (mic_on, held, (0, 0, 1)), "micro_et_bonnette_decolles": (mic_on, held, (0, 1, 0))}
+    if not CLIENT:
+        pulls["trappe"] = (cover, rear, (0, 0, -1))
     m["demontage_volume_commun_mm3"] = {k: {d: round(vol(p.translate(tuple(c * d for c in u)).intersect(q)), 2)
                                             for d in steps if u[1] == 0 or d <= 4.0} for k, (p, q, u) in pulls.items()}
     for k, v in m["demontage_volume_commun_mm3"].items():
@@ -1467,7 +1642,8 @@ def export():
 
     # --- masse
     m["mass_g_solid_pla"] = {n: round(vol(p) * PLA, 1) for n, p in parts.items() if n != "ring"}
-    m["mass_g_solid_pla"]["ring_petg"] = round(vol(ring_) * 1.25e-3, 1)
+    if not CLIENT:
+        m["mass_g_solid_pla"]["ring_petg"] = round(vol(ring_) * 1.25e-3, 1)
     m["mass_g_solid_pla"]["total"] = round(sum(m["mass_g_solid_pla"].values()), 1)
     m["warn"], m["fail"] = warn, fail
 
@@ -1484,33 +1660,36 @@ def export():
         # retourne depuis le 26 nov. 2026 : joint sur le plateau, appui et diamants en haut. Une copie : mailler le capot
         # lui-meme pour le STL accrochait le maillage a ses faces, que partage le volume d'air, dont le STEP ne se relisait plus
         "front": wp(front.union(membranes["front"]).val().copy()),
-        "rear": rear.union(membranes["rear"]).translate((0, 0, -Z_RF)),
-        "cover": cover.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_RF)),
-        # retourne : face haute (contre le capot) sur le plateau, plots imprimes en dernier
-        "ring": build_ring(printed=True).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, -0.02)),
+        "rear": rear.union(membranes["rear"]).translate((0, 0, -(Z_END if CLIENT else Z_RF))),
         "assise-col": col_piece(),
     }
+    if not CLIENT:
+        printed["cover"] = cover.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_RF))
+        # retourne : face haute (contre le capot) sur le plateau, plots imprimes en dernier
+        printed["ring"] = build_ring(printed=True).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, -0.02))
     for n, p in printed.items():
         pb = p.val().BoundingBox()
         assert abs(pb.zmin) < 0.05 and pb.xlen <= 180 and pb.ylen <= 180 and pb.zlen <= 180, (n, pb.zmin)
         cq.exporters.export(p, str(out / f"{stem}-{n}.stl"), tolerance=LIN_TOL, angularTolerance=ANG_TOL)
         cp.clean_stl(out / f"{stem}-{n}.stl")
-    air = cav.union(duct).union(build_inlet()).union(build_outlet())
+    air = cav.union(duct).union(openings).union(build_outlet())
     air_written = cp.export_step(air, out / f"{stem}-air-volume.step")
     temoin = temoin_pieces(front)
     cdir = out / "coupons"
+    cdir.mkdir(exist_ok=True)
     for n, p in temoin.items():
         assert p.val().isValid() and p.solids().size() == 1, f"temoin {n}"
         lay = p.translate((0, 0, -p.val().BoundingBox().zmin))
         cq.exporters.export(lay, str(cdir / f"temoin-diamant-{n}.stl"), tolerance=LIN_TOL, angularTolerance=ANG_TOL)
         cp.clean_stl(cdir / f"temoin-diamant-{n}.stl")
     m["temoin_diamant_cm3"] = {n: round(vol(p) / 1000, 2) for n, p in temoin.items()}
-    coupon = outlet_coupon(rear.union(membranes["rear"]))  # membranes d'ecrou comme la coque imprimee
-    assert coupon.val().isValid() and coupon.solids().size() == 1, "eprouvette de sortie"
-    cb = coupon.val().BoundingBox()
-    cq.exporters.export(coupon.translate((0, 0, -cb.zmin)), str(cdir / "eprouvette-sortie.stl"), tolerance=LIN_TOL, angularTolerance=ANG_TOL)
-    cp.clean_stl(cdir / "eprouvette-sortie.stl")
-    m["eprouvette_sortie"] = {"cm3": round(vol(coupon) / 1000, 2), "mm": [round(v, 1) for v in (cb.xlen, cb.ylen, cb.zlen)]}
+    if not CLIENT:  # shortcut: pas d'eprouvette de sortie client (sa coupe traverserait le second tour), a dessiner si la sortie de 4.4 siffle
+        coupon = outlet_coupon(rear.union(membranes["rear"]))  # membranes d'ecrou comme la coque imprimee
+        assert coupon.val().isValid() and coupon.solids().size() == 1, "eprouvette de sortie"
+        cb = coupon.val().BoundingBox()
+        cq.exporters.export(coupon.translate((0, 0, -cb.zmin)), str(cdir / "eprouvette-sortie.stl"), tolerance=LIN_TOL, angularTolerance=ANG_TOL)
+        cp.clean_stl(cdir / "eprouvette-sortie.stl")
+        m["eprouvette_sortie"] = {"cm3": round(vol(coupon) / 1000, 2), "mm": [round(v, 1) for v in (cb.xlen, cb.ylen, cb.zlen)]}
     # corps de reference : meme controle de relecture (joint, filament LED et fond de mousse passent en NURBS)
     with tempfile.TemporaryDirectory() as tmp:
         ref_written = {n: cp.export_step(p, Path(tmp) / f"{n}.step") for n, p in refs.items()}
@@ -1536,7 +1715,7 @@ def export():
     roles = {"front": ("Capot avant", "black", (0, 0, 135)), "rear": ("Coque arriere", "black", (0, 0, 0)),
              "cover": ("Couvercle de la baie", "black", (0, 0, -62)), "ring": ("Anneau lumineux", "translucent", (0, 0, 10)),
              "assise-col": (f"Assise courbe et col {COLLAR_HEIGHT:g} mm", "black", (0, 0, 150)),
-             "mic": ("DJI Mic Mini 2", "electronics", (0, 0, 250)), "mic-disc": ("Disque acier 30 mm, recoupe en bas", "metal", (0, 0, 62)),
+             "mic": ("DJI Mic Mini 2", "electronics", (0, 0, 250)), "mic-disc": ("Disque acier 30 mm" + ("" if CLIENT else ", recoupe en bas"), "metal", (0, 0, 62)),
              "earpad": ("Coussin Brainwavz", "soft", (0, 0, 175)), "gasket": ("Joint mousse 3 x 2", "soft", (0, 0, 128)),
              "led-filament": ("Filament LED", "electronics", (0, 0, 5)), "foam-disc": ("Fond de mousse, 2 couches de 10 mm entaillees", "foam", (0, 0, 45)),
              "foam-liner": ("Manchon de mousse 10 mm", "foam", (0, 0, 100)), "foam-liner-rear": ("Mousse des flancs arriere 8 mm", "foam", (0, 0, 58)),

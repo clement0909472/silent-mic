@@ -109,6 +109,26 @@ Essais à l'usage de Clément : la résistance en parlant est déjà à la limit
 
 Lecture : à effort égal, le second tour et sa branche rapportent 1,8 dB(A) et 3,6 dB à 100 Hz, à condition d'agrandir le galet d'environ 40 cm³ ; dans l'enveloppe actuelle, ils prennent ce volume à la chambre et le gain disparaît. Pour baisser l'effort, évaser les deux bouts du conduit coûte 0,3 dB(A) pour 18 % d'effort en moins, contre 1,8 dB(A) pour 22 % en élargissant tout le conduit. Hypothèses : pertes singulières de 1,5 hauteur dynamique pour le conduit actuel, 1,2 à chaque bout évasé (à vitesse moitié) ; volume des deux boucles estimé à deux fois celui du tour actuel avec sa paroi. Rien n'est dessiné.
 
+### Variante client : l'évent à deux tours dessiné (21 déc. 2026)
+
+Demande de Clément : un proto sans lumière pour des clients, évent coudé, moins de pression en parlant. La place de la batterie reçoit un second tour sous le premier et la chambre descend de 18 mm (`cad/silent_mic_v3_galet.py`, `SILENT_MIC_VARIANT=client` ; design `v3-galet-client` d'`acoustics/params.json`). Le modèle est recalé sur les pièces à imprimer (`cad/leak_check_client.py`) : trajet de 304 mm, 67,2 mm², chambre de 205,5 cm³. Estimations, non mesurées ; effort à 0,2 L/s.
+
+| Variante | Effort | 100 Hz | 500 Hz | Voix complète |
+|---|---|---|---|---|
+| v17, entrée dégagée (cas réel : l'encoche de la mousse dégage l'entrée, l'écran de 13 Pa du modèle n'existe pas) | 47,5 Pa | 6,5 dB | 29,8 dB | 25,4 dB(A) |
+| Client, mousse de 12 000 Pa·s/m² dans la poche (3,8e6 Pa·s/m³) | 35,8 Pa | 6,2 dB | 26,3 dB | 25,2 dB(A) |
+| Client, mousse 2 fois plus ouverte (2e6) | 35,8 Pa | 5,4 dB | 26,7 dB | 24,4 dB(A) |
+| Client, mousse 2 fois plus serrée (8e6) | 35,8 Pa | 6,6 dB | 24,9 dB | 25,4 dB(A) |
+| Client, mousse 4 fois plus serrée (1,6e7) | 35,8 Pa | 6,7 dB | 22,5 dB | 24,6 dB(A) |
+| Client, poche vide (trou ouvert) | 35,8 Pa | 1,9 dB | 26,8 dB | 19,7 dB(A) |
+| Client sans trou ni mousse | 35,8 Pa | 6,7 dB | 12,3 dB | 18,5 dB(A) |
+
+Lecture : à isolation égale (0,2 dB(A) d'écart, moins que la précision du modèle), l'effort baisse de 25 %. Le gain de 2 dB à 100 Hz annoncé sur le premier chiffrage supposait 344 mm de conduit et 221 cm³ de chambre ; la géométrie réelle en donne 304 et 205,5 : la masse acoustique de l'évent est la même que celle de la v17 (conductivité 0,215 mm contre 0,220), donc les graves aussi. Pour isoler davantage il faudrait resserrer le conduit, ce que Clément a exclu le 11 décembre.
+
+L'amortisseur est une dérivation : un trou de 15 mm² relie le milieu du trajet (le départ du tour du haut) à la chambre à travers 16 mm de mousse. Le conduit de 304 mm résonne en demi-onde vers 500 Hz ; la mousse dissipe cette résonance sans court-circuiter les graves tant que sa résistance reste entre 2e6 et 1,6e7 Pa·s/m³ (plage d'un facteur 8 autour de la valeur visée). La résistance de la mousse de Clément n'est pas mesurée. Le modèle 1D gagne pour cela un élément `parallel` (deux chemins entre les mêmes points, somme des admittances ; `acoustics/tmm.py --selfcheck` vérifie que deux conduits identiques en parallèle valent un conduit de section double).
+
+Remplissage partiel : la raideur de la coque divisée par 2 ne change rien, par 4 coûte 0,03 dB(A), par 10 coûte 0,4 dB(A), par 30 coûte 3,4 dB(A). Avec 4 périmètres, les parois de 3 mm restent pleines : un remplissage de 20 % ne touche que les zones épaisses. Poids et durées : `docs/v3-impression.md`.
+
 ## Tenue des vissages et parois de la chambre (26 nov. 2026)
 
 Statique linéaire 3D, openCFS et tétraèdres quadratiques gmsh : `mechanics/fem/run.py` (`--selfcheck`, `--col`, `--boss`, `--shell`, `--post` pour relire un calcul). PLA plein isotrope (E = 3,5 GPa, ν = 0,36), écrous M3 en acier collés au seul plafond de leur logement. Validation : console sous charge répartie, flèche à 1,4 % et contrainte à 1,9 % de la théorie. Le PLA imprimé tient moins entre couches que dans leur plan : seuils de 15 à 25 MPa entre couches et de 40 à 50 MPa dans le plan (fourchettes de fiches, non mesurées sur nos pièces). Contraintes lues au 99e centile autour de chaque vis, pour écarter les pointes des angles vifs (singularités du modèle, émoussées dans une vraie pièce). Solveur : gradient conjugué natif d'openCFS (CHOLMOD dépasse 8 Go au-delà d'environ 100 000 tétraèdres quadratiques ; LIS, PETSc et Pardiso ne sont pas compilés), 5 à 30 minutes par calcul.

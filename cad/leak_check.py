@@ -125,7 +125,8 @@ def band(axes, k, d0, d1):
     return inside(d0) & ~inside(d1)
 
 
-def add_plugs(mat, axes):
+def add_plugs(mat, axes, marks=True):
+    """marks=False : le visage et le coussin seulement (cad/leak_check_client.py pose ses propres reperes)."""
     iy0, ix0 = np.abs(YC).argmin(), np.abs(XC).argmin()
     for k, c in enumerate(ZC):
         air = mat[k] == 0
@@ -138,6 +139,8 @@ def add_plugs(mat, axes):
         if Z_SEAT < c <= Z_SEAT + 0.6:  # anneau de mousse ecrase sous le col, du bord de l'ouverture du capot a la peau
             ring_ = ((XX / 42.5) ** 2 + (YY / 30.45) ** 2 > 1.0) & ((XX / 53.0) ** 2 + (YY / 39.5) ** 2 <= 1.0)
             mat[k][air & ring_] = MOUTH
+        if not marks:
+            continue
         if -27.6 < c < -18.4:  # debouche des goulottes de sortie, nez de la levre haute compris
             mat[k][air & band(axes, k, -1.2, 1.0) & (YY < 0.6)] = SLOTS
         if -18.5 < c < -7.5:  # entree du conduit, dans la cloison conduit / chambre
@@ -152,14 +155,14 @@ def flood(mat, thick, closed):
     return ndimage.label(lut[mat] & ~thick)[0]
 
 
-def vent_conductivity(mat, lab, chamber, duct, outside, reach=8.0):
+def vent_conductivity(mat, lab, chamber, duct, outside, reach=8.0, z=(-28.0, -3.0)):
     """Conductivite de Rayleigh K (mm) du trajet chambre -> exterieur, par ecoulement potentiel dans l'air
     echantillonne au centre des voxels. Potentiel 1 dans la chambre et 0 dehors, au-dela de reach (mm) de
     l'entree et de la sortie ; parois impermeables. Un conduit droit de section S et de longueur L donne S / L."""
     from scipy.sparse import coo_matrix, diags
     from scipy.sparse.linalg import cg
 
-    k0, k1 = np.searchsorted(ZC, -28.0 - reach), np.searchsorted(ZC, -3.0 + reach)  # du bas des goulottes au toit du conduit
+    k0, k1 = np.searchsorted(ZC, z[0] - reach), np.searchsorted(ZC, z[1] + reach)  # du bas des goulottes au toit du conduit
     m, l = mat[k0:k1], lab[k0:k1]
     air = (m == 0) | (m >= SLOTS)
     near = lambda pid: ndimage.distance_transform_edt(m != pid) * P <= reach
@@ -195,11 +198,11 @@ def vent_conductivity(mat, lab, chamber, duct, outside, reach=8.0):
     return q_in, n
 
 
-def model_conductivity():
-    """La meme grandeur, telle que le modele 1D la suppose (acoustics/params.json, design v3-galet)."""
-    design = next(d for d in json.loads((HERE.parent / "acoustics" / "params.json").read_text())["designs"] if d["name"] == "v3-galet")
+def model_conductivity(name="v3-galet"):
+    """La meme grandeur, telle que le modele 1D la suppose (acoustics/params.json) ; d'un "parallel", le chemin principal."""
+    design = next(d for d in json.loads((HERE.parent / "acoustics" / "params.json").read_text())["designs"] if d["name"] == name)
     inv = 0.0
-    for e in design["vent"]["elements"]:
+    for e in (x for e in design["vent"]["elements"] for x in (e["main"] if e["type"] == "parallel" else [e])):
         if e["type"] == "duct":
             s = e["width"] * e["height"] * e.get("count", 1)
             inv += (e["length"] + e.get("end_correction", 0.85) * np.sqrt(s / np.pi)) / s

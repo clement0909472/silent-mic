@@ -5,6 +5,7 @@
 # Le prereglage filament calibre de Clement est lu, jamais modifie : une copie aplatie
 # (parent + debit calibre) est ecrite dans un dossier temporaire.
 #   cad/bambu_3mf.sh [essai|corps]   -> cad/out/v3-galet/print/*.3mf et print/resume.txt
+#   cad/bambu_3mf.sh client          -> cad/out/v3-galet-client/print/ : variante client, pleine, a 50 % et a 20 %
 set -euo pipefail
 cd "$(dirname "$0")/.."
 app=/Applications/BambuStudio.app/Contents
@@ -12,6 +13,7 @@ p=$app/Resources/profiles/BBL
 u="$HOME/Library/Application Support/BambuStudio/user/2260888086/filament"
 c=cad/out/v3-galet/coupons
 out=cad/out/v3-galet/print
+[ "${1:-}" = client ] && out=cad/out/v3-galet-client/print
 tmp=${BAMBU_TMP:-$(mktemp -d)}  # BAMBU_TMP garde les G-code de controle
 mkdir -p "$out"
 
@@ -99,6 +101,11 @@ project() {  # nom filament stl...   (ONLY=nom : ce seul plateau, les autres 3MF
   local proc="$tmp/process-off.json"
   [ "$need" = "true" ] && proc="$tmp/process-${SUP:-auto}.json"
   [ "${SOLID:-0}" = 1 ] && proc="${proc%.json}-solid.json"
+  if [ -n "${FILL:-}" ]; then  # autre taux de remplissage que les 20 % du procede (essais d'allegement)
+    sed "s/\"sparse_infill_density\": \"20%\"/\"sparse_infill_density\": \"$FILL%\"/" "$proc" > "${proc%.json}-$FILL.json"
+    proc="${proc%.json}-$FILL.json"
+    grep -q "\"sparse_infill_density\": \"$FILL%\"" "$proc"
+  fi
   "$app/MacOS/BambuStudio" --load-settings "$machine;$proc" --load-filaments "$fil" \
     --arrange 1 --orient 0 --slice 0 --outputdir "$tmp/$name" --export-3mf "$name.3mf" "$@" > "$tmp/$name.log" 2>&1
   cp "$tmp/$name/$name.3mf" "$out/$name.3mf"
@@ -120,7 +127,7 @@ project() {  # nom filament stl...   (ONLY=nom : ce seul plateau, les autres 3MF
 
 only=${1:-tout}
 touch "$out/resume.txt"
-if [ "$only" != corps ]; then
+if [ "$only" != corps ] && [ "$only" != client ]; then
 project capot-essai "$tmp/pla.json" "$c/pad-test-cap.stl" "$c/temoin-bonnette.stl"
 # ordre de chargement voulu : dans l'ordre inverse, le placement automatique faisait apparaitre
 # 11 petits blocs de support qu'aucune piece ne demande seule
@@ -143,7 +150,19 @@ project temoin-diamant "$tmp/pla.json" "$c/temoin-diamant-capot.stl" "$c/temoin-
 # gabarit de decoupe du joint capot/coque (26 nov. 2026) : anneau d'une piece suivi au cutter (cad/gabarit_joint.py)
 project gabarit-joint "$tmp/pla.json" "$c/gabarit-joint.stl"
 fi
-if [ "$only" != essai ]; then
+if [ "$only" = client ]; then
+  # variante client (21 dec. 2026) : meme capot et meme col, coque arriere fermee a deux tours. Pleine comme le corps,
+  # puis allegee a 50 % et a 20 % (4 parois partout : les parois de 3 mm restent pleines, seules les zones epaisses se
+  # creusent) pour chiffrer le poids gagne
+  b=cad/out/v3-galet-client/silent-mic-v3-galet
+  for fill in 100 50 20; do
+    [ "$fill" = 100 ] && pre=client solid=1 f= || pre=client-$fill solid=0 f=$fill
+    [ "$fill" = 20 ] && f=
+    SOLID=$solid FILL=$f SUP=off project $pre-capot-avant "$tmp/pla.json" "$b-front.stl"
+    SOLID=$solid FILL=$f SUP=plate project $pre-coque-arriere "$tmp/pla.json" "$b-rear.stl"
+    SOLID=$solid FILL=$f project $pre-assise "$tmp/pla.json" "$b-assise-col.stl"
+  done
+elif [ "$only" != essai ]; then
   b=cad/out/v3-galet/silent-mic-v3-galet
   # capot : dessine sans support depuis le 26 nov. 2026 (imprime joint au plateau). Supports coupes depuis la v12 :
   # avec la rainure de 3.1 mm (v10), Bambu Studio n'y reconnaissait plus un pont et la remplissait de supports

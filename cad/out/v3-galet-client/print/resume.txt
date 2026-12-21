@@ -1,0 +1,9 @@
+client-capot-avant : 1h49, 56.20 g, blocs de support au controle=472, retranche : 1h 49m 19s
+client-coque-arriere : 3h26, 115.09 g, blocs de support au controle=446, retranche : 3h 25m 51s
+client-assise : 2h22, 82.90 g, blocs de support au controle=1, retranche : 2h 22m 5s
+client-50-capot-avant : 1h38, 48.28 g, blocs de support au controle=472, retranche : 1h 38m 45s
+client-50-coque-arriere : 3h08, 100.67 g, blocs de support au controle=446, retranche : 3h 8m 3s
+client-50-assise : 1h56, 61.14 g, blocs de support au controle=1, retranche : 1h 56m 13s
+client-20-capot-avant : 1h26, 43.26 g, blocs de support au controle=472, retranche : 1h 26m 11s
+client-20-coque-arriere : 2h47, 91.57 g, blocs de support au controle=446, retranche : 2h 46m 57s
+client-20-assise : 1h34, 48.05 g, blocs de support au controle=1, retranche : 1h 34m 18s

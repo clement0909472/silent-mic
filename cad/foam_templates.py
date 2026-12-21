@@ -26,7 +26,7 @@ import silent_mic_v3_galet as g
 
 PLATE_T, ENGRAVE = 1.2, 0.6
 BED = 175.0
-OUT = HERE / "out" / "v3-galet" / "foam"
+OUT = HERE / "out" / g.OUT_NAME / "foam"
 
 
 def polygon_face(points):
@@ -40,25 +40,17 @@ def ellipse_points(a, b, n=180):
 # ---------- pieces ----------
 
 def disc_piece():
-    """Couche du fond, a couper deux fois dans la plaque de 10 mm ; l'encoche loge la plaque et le micro."""
-    a, b, (nx0, nx1, ny) = g.disc_layer_shape()
-    pts = []
-    for x, y in ellipse_points(a, b, 240):
-        if nx0 < x < nx1 and y < ny:
-            continue
-        pts.append((x, y))
-    # remplace l'arc retire par le fond droit de l'encoche
-    yb = lambda x: -b * math.sqrt(max(0.0, 1 - (x / a) ** 2))
-    out, inserted = [], False
-    for i, (x, y) in enumerate(pts):
-        out.append((x, y))
-        if not inserted and i + 1 < len(pts):
-            x2, y2 = pts[i + 1]
-            if y < 0 and x < nx0 + 0.01 and x2 > nx1 - 0.01:
-                out += [(nx0, yb(nx0)), (nx0, ny), (nx1, ny), (nx1, yb(nx1))]
-                inserted = True
-    assert inserted, "encoche du fond non inseree"
-    return out
+    """Couche du fond, a couper deux fois dans la plaque de 10 mm ; les encoches (g.disc_notches) logent la plaque et le
+    micro. Contour : l'arc du haut, puis le bas, qui suit l'ellipse ou le fond d'une encoche."""
+    a, b, _ = g.disc_layer_shape()
+    notches = g.disc_notches()
+    up = lambda x: b * math.sqrt(max(0.0, 1 - (x / a) ** 2))
+    low = lambda x: max([-up(x)] + [ny for x0, x1, ny in notches if x0 < x < x1])
+    # memes abscisses que 240 points sur l'ellipse, plus les deux cotes de chaque bord d'encoche (coins vifs)
+    xs = {a * math.cos(math.pi * i / 120) for i in range(121)} | {x + e for n in notches for x in n[:2] for e in (-1e-4, 1e-4)}
+    xs = [x for x in sorted(xs) if abs(x) <= a and up(x) - low(x) > 1e-3]
+    assert any(low(x) > -up(x) for x in xs), "encoche du fond absente"
+    return [(x, up(x)) for x in reversed(xs)] + [(x, low(x)) for x in xs]
 
 
 def mid_ellipse(z):
@@ -177,7 +169,8 @@ def main():
     sleeve_pts, sleeve_info, sleeve_label = sleeve_piece()
     pieces = [
         # nom grave dans le haut de la piece : l'encoche du micro occupe le centre
-        ("fond", disc_piece(), "x2", 10.0, 2, "plaque de 10 mm, deux couches identiques, encoche du micro vers le bas (6 h)",
+        ("fond", disc_piece(), "x2", 10.0, 2, "plaque de 10 mm, deux couches identiques, " + (
+            "bord droit contre la plaque du micro (6 h), coin retire du cote de l'entree de l'event" if g.CLIENT else "encoche du micro vers le bas (6 h)"),
          (0.0, 0.55 * g.disc_layer_shape()[1], 0.0, 5.0)),
         ("manchon", sleeve_pts, "x2", 10.0, 2, "plaque de 10 mm, deux moities identiques (retourner la seconde), bord court (rayon interieur) vers le joint, raccords en bas (6 h) et en haut (12 h)", sleeve_label),
     ]
@@ -194,6 +187,9 @@ def main():
                         "gabarit_mm": [round(bb.xlen, 1), round(bb.ylen, 1)], "note": note}
         print(name, report[name], flush=True)
     report["manchon"]["developpement"] = sleeve_info
+    if g.CLIENT:  # bande de l'amortisseur : un rectangle, sans gabarit ; legerement serree dans sa poche (9 x 5.6 x 18.5)
+        report["amortisseur"] = {"plaque_mm": thick, "quantite": 1, "aire_mm2": 133, "volume_cm3": 1.3,
+                                 "note": "bande de 19 x 7 mm dans la plaque de 10 mm, glissee debout dans la poche derriere la plaque du micro"}
     report["total_volume_cm3"] = round(sum(v["volume_cm3"] for k, v in report.items() if isinstance(v, dict) and "volume_cm3" in v), 1)
     (OUT / "kit-mousse.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
     print("total", report["total_volume_cm3"], "cm3 ->", OUT)

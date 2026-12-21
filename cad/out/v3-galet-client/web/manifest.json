@@ -1,0 +1,156 @@
+{
+  "units": "mm",
+  "axes": "x lateral, y haut, z vers le visage, z=0 plan de joint",
+  "parts": [
+    {
+      "file": "front.stl",
+      "label": "Capot avant",
+      "role": "black",
+      "explode": [
+        0,
+        0,
+        135
+      ]
+    },
+    {
+      "file": "rear.stl",
+      "label": "Coque arriere",
+      "role": "black",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "assise-col.stl",
+      "label": "Assise courbe et col 20 mm",
+      "role": "black",
+      "explode": [
+        0,
+        0,
+        150
+      ]
+    },
+    {
+      "file": "mic.stl",
+      "label": "DJI Mic Mini 2",
+      "role": "electronics",
+      "explode": [
+        0,
+        0,
+        250
+      ]
+    },
+    {
+      "file": "mic-disc.stl",
+      "label": "Disque acier 30 mm",
+      "role": "metal",
+      "explode": [
+        0,
+        0,
+        62
+      ]
+    },
+    {
+      "file": "bonnette.stl",
+      "label": "Bonnette DJI (encombrement estime)",
+      "role": "soft",
+      "explode": [
+        0,
+        0,
+        250
+      ]
+    },
+    {
+      "file": "earpad.stl",
+      "label": "Coussin Brainwavz",
+      "role": "soft",
+      "explode": [
+        0,
+        0,
+        175
+      ]
+    },
+    {
+      "file": "gasket.stl",
+      "label": "Joint mousse 3 x 2",
+      "role": "soft",
+      "explode": [
+        0,
+        0,
+        128
+      ]
+    },
+    {
+      "file": "foam-disc.stl",
+      "label": "Fond de mousse, 2 couches de 10 mm entaillees",
+      "role": "foam",
+      "explode": [
+        0,
+        0,
+        45
+      ]
+    },
+    {
+      "file": "foam-liner.stl",
+      "label": "Manchon de mousse 10 mm",
+      "role": "foam",
+      "explode": [
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "file": "joint-screws.stl",
+      "label": "Vis M3 x 12 a tete cylindrique du joint, sur rondelle",
+      "role": "metal",
+      "explode": [
+        0,
+        0,
+        160
+      ]
+    },
+    {
+      "file": "joint-nuts.stl",
+      "label": "Ecrous M3 du joint",
+      "role": "metal",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "temoin-diamant-capot.stl",
+      "label": "Temoin du col : capot",
+      "role": "coupon",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "temoin-diamant-col.stl",
+      "label": "Temoin du col : col",
+      "role": "coupon",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "air-volume.stl",
+      "label": "Air : cavite et conduit",
+      "role": "air",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

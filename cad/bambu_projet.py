@@ -2,6 +2,7 @@
 """Projet Bambu Studio unique du corps du galet : un plateau par impression, dans l'ordre de la vague.
 
     python3 cad/bambu_projet.py            -> cad/out/v3-galet/print/silent-mic-vNN.3mf (numero suivant)
+    SILENT_MIC_VARIANT=client python3 cad/bambu_projet.py   -> cad/out/v3-galet-client/print/silent-mic-client-vNN.3mf
 
 Demande de Clement (24 nov. 2026) : un seul projet a ouvrir, ou l'on choisit le plateau, tranche et lance, au lieu
 d'un fichier par piece. Les reglages des projets d'une piece (cad/bambu_3mf.sh) sont repris tels quels : procede
@@ -14,6 +15,7 @@ La preuve : le projet se retranche en entier et chaque plateau doit redonner la 
 d'une piece (print/resume.txt) a 2 % pres.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -22,7 +24,10 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "cad" / "out" / "v3-galet"
+CLIENT = os.environ.get("SILENT_MIC_VARIANT", "lumiere") == "client"  # variante sans lumiere, cad/silent_mic_v3_galet.py
+LUMIERE = ROOT / "cad" / "out" / "v3-galet"
+OUT = ROOT / "cad" / "out" / "v3-galet-client" if CLIENT else LUMIERE
+STEM = "silent-mic-client-v" if CLIENT else "silent-mic-v"
 APP = "/Applications/BambuStudio.app/Contents/MacOS/BambuStudio"
 B = OUT / "silent-mic-v3-galet"
 SOLID = {"sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag"}
@@ -51,6 +56,20 @@ PLATES = [
     # le sens de la coque ; on y juge le pont de la levre haute et on souffle par le conduit avant de reimprimer la coque
     ("9 Eprouvette de sortie (souffle)", str(OUT / "coupons" / "eprouvette-sortie.stl"), 1, SOLID, None),
 ]
+
+
+if CLIENT:
+    # memes capot et col que la version lumineuse ; la coque est fermee d'une piece (ni anneau ni trappe). Plaques 5 a 7 :
+    # les memes pieces allegees (4 parois, 20 % : les parois de 3 mm restent pleines), pour juger le poids en main
+    PLATES = [
+        ("1 Col", f"{B}-assise-col.stl", 1, SOLID, "client-assise"),
+        ("2 Capot avant", f"{B}-front.stl", 1, SOLID, "client-capot-avant"),
+        ("3 Coque arriere client", f"{B}-rear.stl", 1, SOLID | ON_PLATE, "client-coque-arriere"),
+        ("4 Patrons de decoupe (joint, mousses)", [str(LUMIERE / "coupons" / "gabarit-joint.stl")] + [str(OUT / "foam" / f"gabarit-{n}.stl") for n in ("fond", "manchon")], 1, {}, None),
+        ("5 Col allege (20 %)", f"{B}-assise-col.stl", 1, {}, "client-20-assise"),
+        ("6 Capot avant allege (20 %)", f"{B}-front.stl", 1, {}, "client-20-capot-avant"),
+        ("7 Coque arriere client allegee (20 %)", f"{B}-rear.stl", 1, ON_PLATE, "client-20-coque-arriere"),
+    ]
 
 
 def run(args, log):
@@ -82,8 +101,8 @@ def main():
                            for name, stl, fil, params, _ in PLATES]}
     (tmp / "assemble.json").write_text(json.dumps(assemble, indent=1, ensure_ascii=False))
     # une version numerotee par livraison : le plus grand numero est la derniere, la seule a ouvrir (Clement, 26 nov. 2026)
-    done = [int(f.stem.rsplit("-v", 1)[1]) for f in (OUT / "print").glob("silent-mic-v[0-9][0-9].3mf")]
-    target = OUT / "print" / f"silent-mic-v{max(done, default=0) + 1:02d}.3mf"
+    done = [int(f.stem.rsplit("-v", 1)[1]) for f in (OUT / "print").glob(f"{STEM}[0-9][0-9].3mf")]
+    target = OUT / "print" / f"{STEM}{max(done, default=0) + 1:02d}.3mf"
     build = tmp / "projet"
     run([APP, "--load-settings", f"{tmp}/machine.json;{tmp}/process-off.json", "--load-filaments", f"{tmp}/pla.json",
          "--load-assemble-list", str(tmp / "assemble.json"), "--slice", "0", "--outputdir", str(build), "--export-3mf", target.name],
@@ -116,7 +135,7 @@ def main():
     # aucun support hors coque (27 nov. 2026 : une marche de 0.2 mm en remplissait la rainure du capot, v10-v12)
     z = zipfile.ZipFile(redo / "re.3mf")
     sup = {name: z.read(f"Metadata/plate_{i}.gcode").decode().count("; FEATURE: Support")
-           for i, (name, *_) in enumerate(PLATES, start=1) if not name.startswith("4 ")}
+           for i, (name, _, _, params, _) in enumerate(PLATES, start=1) if "enable_support" not in params}
     assert not any(sup.values()), f"supports inattendus : { {k: v for k, v in sup.items() if v} }"
     print(f"-> {target.relative_to(ROOT)}")
 

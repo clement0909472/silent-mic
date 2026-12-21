@@ -1,0 +1,44 @@
+{
+  "pas_mm": 0.25,
+  "tel_que_dessine_la_chambre_rejoint_l_exterieur": true,
+  "sortie_bouchee_chambre_etanche": true,
+  "entree_et_trou_bouches_chambre_etanche": true,
+  "entree_bouchee_le_trou_de_l_amortisseur_debouche": true,
+  "trou_bouche_l_entree_debouche": true,
+  "premier_tour_bouche_a_midi_chambre_etanche": true,
+  "second_tour_et_trou_bouches_chambre_etanche": true,
+  "premier_tour_bouche_parois_non_epaissies_chambre_etanche": true,
+  "temoin_trou_1mm2_detecte": true,
+  "volume_chambre_cm3": 214.6,
+  "volume_conduit_cm3": 21.66,
+  "sortie_section_dans_la_paroi_mm2": {
+    "0.3": 114.6,
+    "0.6": 110.7,
+    "0.9": 108.6,
+    "1.2": 111.4,
+    "1.5": 114.2,
+    "1.8": 114.6,
+    "2.1": 112.0,
+    "2.4": 115.6
+  },
+  "sortie_section_droite_min_mm2": 66.2,
+  "entree_surface_mm2": 69.6,
+  "trou_amortisseur_surface_mm2": 15.5,
+  "conduit_section_mm2": {
+    "premier_tour": 67.5,
+    "second_tour": 67.3
+  },
+  "demontage_capot_surface_accrochee_mm2": 0.0,
+  "event_conductivite_mm": {
+    "pieces_imprimees": 0.215,
+    "modele_1d": 0.2148,
+    "rapport": 1.001,
+    "inconnues": 2357592
+  },
+  "volume_chambre_modele_1d_cm3": 205.5,
+  "event_longueur_equivalente_mm": 314.0,
+  "resonance_helmholtz_hz": {
+    "pieces_imprimees": 54.7,
+    "modele_1d": 55.8
+  }
+}

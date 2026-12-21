@@ -111,6 +111,12 @@ def element_tm(w, e):
     if kind == "screen":  # ecran resistif : resistance specifique (Rayl) sur une surface
         z = e["rayl"] / (e["area_mm2"] * 1e-6)
         return np.array([[np.ones_like(w), z + 0 * w], [0 * w, np.ones_like(w)]])
+    if kind == "parallel":  # deux chemins entre les memes points (conduit et derivation amortie) : somme des admittances
+        y = 0
+        for path in (e["main"], e["branch"]):
+            (a, b), (c, d) = chain(w, path)
+            y = y + np.array([[d / b, -(a * d - b * c) / b], [-1 / b, a / b]])
+        return np.array([[-y[1, 1] / y[1, 0], -1 / y[1, 0]], [-(y[0, 0] * y[1, 1] - y[0, 1] * y[1, 0]) / y[1, 0], -y[0, 0] / y[1, 0]]])
     raise ValueError(kind)
 
 
@@ -195,7 +201,9 @@ def pressure_drop(design, flow_lps=0.2):
     """Perte de charge en expiration (Pa) : Poiseuille + pertes singulieres + ecrans."""
     q = flow_lps * 1e-3
     dp = 0.0
-    for e in design["vent"]["elements"]:
+    # shortcut: tout le debit compte dans le chemin principal d'un "parallel" (majorant), a affiner si la derivation devient large
+    elements = [x for e in design["vent"]["elements"] for x in (e["main"] if e["type"] == "parallel" else [e])]
+    for e in elements:
         if e["type"] in ("duct", "hole"):
             if e["type"] == "duct":
                 a = e["width"] * e["height"] * 1e-6 * e.get("count", 1)
@@ -258,6 +266,11 @@ def selfcheck():
     rho_f, k_f = delany_bazley(np.array([2 * np.pi * 1000.0]), 1.2e4)
     kf = 2 * np.pi * 1000 * np.sqrt(rho_f / k_f)[0]
     assert kf.real > 2 * np.pi * 1000 / C0 and kf.imag < 0
+    # 5. Chemins paralleles : deux conduits identiques valent un conduit de section double (pertes negligeables)
+    one = {"type": "duct", "width": 20, "height": 20, "length": 100, "end_correction": 0.0}
+    two = element_tm(w, {"type": "parallel", "main": [one], "branch": [one]})
+    ref = element_tm(w, dict(one, count=2))
+    assert np.allclose(two, ref, rtol=1e-6), "parallel"
     print(f"selfcheck OK : Helmholtz {f_peak:.1f} Hz (theorie {f_th:.1f}), rayonnement, fente, fluides")
 
 
