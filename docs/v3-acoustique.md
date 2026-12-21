@@ -36,6 +36,25 @@ Plus la cavité est étanche, plus la pression y monte. Le modèle (source à d�
 - Mesure à faire en premier : enregistrer dans le v2 à voix normale et douce, regarder l'écrêtage.
 - Parade envisagée, absente de la CAO actuelle (vérifié le 21 décembre 2026) : un **pod tampon** (le DJI enfermé derrière une membrane rigide de 0,4 à 0,6 mm, -25 à -35 dB à plat sous sa résonance, estimation de plaque encastrée). Il ne s'imprime que si la mesure le justifie.
 
+
+### Mesure du 21 décembre 2026 : la voix voisée sature, le chuchotement passe
+
+Cinq prises de Clément sur l'appareil v17, DJI relié au Mac en Bluetooth mains libres (16 kHz), transcrites par Whisper large-v3-turbo. Copies dans `bench/sessions/2026-12-21-bluetooth/` (hors Git).
+
+![Formes d'onde et spectres des prises](img/v3-prises-2026-12-21.png)
+
+| Prise | Ce que Whisper comprend | Après filtre (coupe-bas 300 Hz, ou égalisation calée sur la prise à l'air libre) |
+|---|---|---|
+| Hors de l'appareil, voix normale | tout | sans objet |
+| Dans l'appareil, chuchoté | presque tout (2 erreurs sur 19 mots) | tout |
+| Dans l'appareil, voix normale | quelques mots, sens perdu | pas mieux |
+| Dans l'appareil, voix forte | rien | rien |
+| Dans l'appareil, voix normale, sans bonnette | rien | rien |
+
+Faits mesurés : dans l'appareil, la bande 50-200 Hz dépasse la bande 3,2-6,4 kHz de 44 dB (10 dB à l'air libre ; le modèle annonçait 46). La voix voisée sort en onde presque carrée à la hauteur de la voix (environ 90 Hz), collée au maximum, formants disparus (kurtosis 2,2 à 2,9 contre 15,9 à l'air libre). Voix forte et voix normale ont le même niveau enregistré à 1,3 dB près : la chaîne limite. Plus la voix est forte, moins elle est comprise : signature d'une saturation. Un filtre appliqué après coup ne rattrape rien : l'information est détruite avant le Mac. La bonnette et le Bluetooth seul sont hors de cause (prise à l'air libre parfaite par le même lien).
+
+Non établi : le maillon qui sature (capsule, limiteur du DJI ou codec Bluetooth privé de bits dans les aigus). Une prise par le récepteur USB-C, gain au minimum, tranche. Conséquence de conception : les graves doivent être retirés avant le micro, pas après. La direction de la sortie de l'évent n'y change rien (à 90 Hz la pression est la même partout dans la chambre) ; laisser sortir les graves soulagerait le micro mais les rendrait audibles dehors. Pistes : usage à voix basse (à mesurer), chaîne propre et filtre, atténuateur acoustique devant le micro (poche fermée derrière une paroi mince : environ 20 dB pour 20 mm de diamètre, 0,4 mm de PLA et 1 cm³ de poche, ordre de grandeur non prototypé).
+
 ## Limites du modèle
 
 - Cavité supposée uniforme : faux au-dessus d'environ 2,5 kHz (modes internes).
