@@ -152,8 +152,8 @@
       "name": "v3-galet-client",
       "_source": "Variante client du 21 dec. 2026 (cad/silent_mic_v3_galet.py, SILENT_MIC_VARIANT=client ; cad/out/v3-galet-client/metrics.json) : coque arriere fermee sans lumiere, chambre descendue dans la place de la baie, event a deux tours de 67 mm2 (5 x 15 mm, toit en pointe) : entree a 7 h 30 dans le tour du bas, remontee contre le barrage, tour du haut, sortie unique. Un trou de 15 mm2 relie le milieu du trajet a la chambre a travers une bande de mousse (poche de 50 mm2 x 16 mm) : sans lui le conduit resonne en demi-onde vers 500 Hz.",
       "cavity": {
-        "volume_cm3": 205.5,
-        "foam_cm3": 37.5,
+        "volume_cm3": 202.1,
+        "foam_cm3": 35.8,
         "foam_sigma": 12000
       },
       "vent": {

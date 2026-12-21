@@ -448,7 +448,7 @@ def col_screw_cut_front():
 
 def print_membranes():
     """Membranes des logements de rondelle d'ecrou (cp.nut_membrane), pour les STL d'impression : capot (col), coque (joint)."""
-    return {"front": union_all(cp.nut_membrane(x, y, col_nut_z()[1]) for x, y in col_screw_xy()),
+    return {"front": None if CLIENT else union_all(cp.nut_membrane(x, y, col_nut_z()[1]) for x, y in col_screw_xy()),
             "rear": union_all(cp.nut_membrane(x, y, -cp.NUT_SKIN) for x, y in screw_xy())}
 
 
@@ -566,14 +566,49 @@ def build_front_bosses():
     return union_all(local.rotate((0, 0, 0), (0, 0, 1), ang).translate((x, y, 0)) for x, y, ang in screw_frames())
 
 
+# Variante client : capot, assise et col d'une seule piece (Clement, 21 dec. 2026 : moitie moins de vis, 4 au lieu de 8,
+# et un joint de moins devant la bouche). Plus de vis de col, d'ecrous dans l'appui, de diamants ni d'anneau de mousse.
+# Les 4 vis du joint se serrent a travers le col, comme elles s'y desserraient deja (cle de 2.5 a 1.9 mm du col,
+# controle dans export()). Le bloc s'imprime joint au plateau, comme le capot : le dessous du col, 7.5 mm de plafond
+# plat au-dessus de l'ouverture de l'appui, devient un cone a la pente STEEP qui part du fond du coussin, a l'interieur
+# du col (3.4 cm3 de chambre et 2 cm3 de manchon en moins). Sous BLOCK_Z0 le cone est plus large que la chambre.
+BLOCK_Z0 = 6.0
+
+
+def block_cone():
+    """Vide sous le col : son passage interieur au fond du coussin, qui s'ouvre en cone vers le joint."""
+    wide = [2 * (PAD_BASE - z) / STEEP for z in (BLOCK_Z0, PAD_BASE + 1)]
+    return wp(cq.Solid.makeLoft([ell(COLLAR_INNER[0] + w, COLLAR_INNER[1] + w, z) for w, z in zip(wide, (BLOCK_Z0, PAD_BASE + 1))], True))
+
+
+def block_corbel():
+    """Matiere sous le col, hors du cone (a croiser avec l'enveloppe du capot) : elle remplace seat_corbel()."""
+    return box(-80, 80, -80, 80, BLOCK_Z0, Z_SEAT).cut(block_cone())
+
+
+def block_gap():
+    """La place de l'anneau de mousse et la gravure sous l'assise, comblees ; 0.03 mm en retrait de la peau (pas de faces confondues)."""
+    return eprism(cp.SEAT[0] - 0.06, cp.SEAT[1] - 0.06, Z_SEAT - 0.02, Z_SEAT + SADDLE_GAP + 0.45).cut(block_cone())
+
+
+def block_saddle():
+    """Assise et col a la hauteur validee par Clement, sans vis ni logements de diamant, bord interieur en cone."""
+    return cp.body_saddle().translate((0, 0, Z_SEAT + SADDLE_GAP)).cut(block_cone())
+
+
 def build_front(front_env):
     t = time.perf_counter()
     shell = front_env.cut(front_cavity_tool())
     log("  cavite avant", t)
-    shell = shell.union(build_front_bosses().intersect(front_env)).union(build_col_bosses().intersect(front_env))
-    shell = shell.union(seat_corbel().intersect(front_env)).union(build_col_diamonds())
+    if CLIENT:
+        shell = shell.union(build_front_bosses().intersect(front_env)).union(block_corbel().intersect(front_env)).union(block_gap()).union(block_saddle())
+    else:
+        shell = shell.union(build_front_bosses().intersect(front_env)).union(build_col_bosses().intersect(front_env))
+        shell = shell.union(seat_corbel().intersect(front_env)).union(build_col_diamonds())
     log("  bossages", t)
-    shell = shell.cut(ring(GROOVE[0], GROOVE[1], -1, GROOVE_DEPTH)).cut(front_screw_cut()).cut(col_screw_cut_front())
+    shell = shell.cut(ring(GROOVE[0], GROOVE[1], -1, GROOVE_DEPTH)).cut(front_screw_cut())
+    if not CLIENT:
+        shell = shell.cut(col_screw_cut_front())
     for w, z in cp.GROOVE_CHAMFER:  # entree de la rainure en escalier a 45 deg (v10)
         shell = shell.cut(ring(GROOVE[0] - w, GROOVE[1] + w, -1, z))
     log("capot avant", t)
@@ -1143,7 +1178,8 @@ def build_liner():
     # bande d'epaisseur constante (une plaque de 10 mm), sans rognage a l'ouverture : le passage libre est controle
     liner = outer.cut(inner)
     # la couche de 5 mm sur le chanfrein du joint est abandonnee : 8 encoches pour 4 cm3 (0.05 dB(A) au modele)
-    return liner.cut(build_front_bosses()).cut(front_screw_cut()).cut(build_col_bosses()).cut(seat_corbel())
+    liner = liner.cut(build_front_bosses()).cut(front_screw_cut())
+    return liner.cut(block_corbel()) if CLIENT else liner.cut(build_col_bosses()).cut(seat_corbel())
 
 
 def liner_z():
@@ -1346,8 +1382,10 @@ def export():
 
     front_env, rear_env = build_envelope()
     front, rear, insert = build_front(front_env), build_rear(rear_env), saddle_placed()
-    if CLIENT:  # ni trappe ni anneau : la coque arriere est d'une piece
-        parts = {"front": front, "rear": rear, "assise-col": insert}
+    col_part = [insert]
+    if CLIENT:  # ni trappe ni anneau, et le col fait partie du bloc avant : `insert` ne sert plus que de repere de distance
+        # (jamais uni au bloc ni retire apres lui : deux solides presque confondus faussent les booleens d'OCCT)
+        parts, col_part = {"front": front, "rear": rear}, []
     else:
         cover, ring_ = build_cover(rear_env), build_ring()
         parts = {"front": front, "rear": rear, "cover": cover, "ring": ring_, "assise-col": insert}
@@ -1367,6 +1405,8 @@ def export():
 
     # --- enveloppe et longueur
     body = union_all(shells)
+    if CLIENT:  # le bloc avant porte le col : enveloppe et nez se mesurent sur le corps seul, sous l'appui, comme avant
+        body = body.intersect(box(-90, 90, -90, 90, Z_END - 1, Z_SEAT))
     bb = body.val().BoundingBox()
     m = {"variant": "client" if CLIENT else "lumiere", "profile": PROFILE, "joint_s": JOINT_S,
          "envelope_mm": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
@@ -1387,7 +1427,9 @@ def export():
     # y laissaient une face invalide dans le STEP du volume d'air, refuse par cad/check_exports.py (0.4 cm3 en moins)
     plugs = union_all(cq.Workplane("XY", origin=(x, y, -(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.1))).circle(cp.SCREW[0] / 2 + 0.05)
                       .extrude(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.1 + cp.FRONT_SEAT_Z - 0.35) for x, y in screw_xy())
-    cav = cav.cut(front).cut(rear).cut(insert)
+    cav = cav.cut(front).cut(rear)
+    for q in col_part:
+        cav = cav.cut(q)
     if not CLIENT:
         cav = cav.cut(build_tunnel())
     cav = cav.cut(refs["mic"]).cut(refs["mic-disc"]).cut(plugs)
@@ -1499,7 +1541,7 @@ def export():
     bbm = mic.val().BoundingBox()
     z_rim = PAD_BASE + COLLAR_HEIGHT  # crete du col au centre (plus haute sur les cotes)
     top_bonnet = bonnet.val().BoundingBox().zmax
-    xb, hard = MIC_XC + BONNET[0] / 2, union_all(shells + [insert])
+    xb, hard = MIC_XC + BONNET[0] / 2, union_all(shells + col_part)
     band = lambda z0: [box(-xb - FINGER, -xb - 0.01, bbm.ymin, bbm.ymax, z0, z_rim), box(xb + 0.01, xb + FINGER, bbm.ymin, bbm.ymax, z0, z_rim)]
     zf0 = bbm.zmax + 1.0
     while zf0 < top_bonnet and max(vol(b.intersect(hard)) for b in band(zf0)) > 0.01:
@@ -1508,7 +1550,7 @@ def export():
                "haut_de_la_bonnette_sous_la_crete_mm": round(z_rim - top_bonnet, 1)}
     # doigts adultes simules (bonnet_pinch) : la pince sur la bonnette, puis la sortie du micro tenu par elle, ne doivent
     # toucher aucune piece rigide ; la fourrure et le manchon sont souples (recouvrement releve)
-    rigid_f = {"capot": front, "coque": rear, "col": insert, "micro": mic} | ({} if CLIENT else {"anneau": ring_})
+    rigid_f = {"capot": front, "coque": rear, "micro": mic} | ({} if CLIENT else {"col": insert, "anneau": ring_})
     pinch, pinch_m = bonnet_pinch(), {}
     for fn, f in pinch.items():
         pinch_m[fn] = {"rigide": {n: round(vol(f.intersect(q)), 1) for n, q in rigid_f.items() if vol(f.intersect(q)) > 0.05},
@@ -1541,15 +1583,15 @@ def export():
     # les percages ne doivent rien crever : ni l'exterieur, ni la rainure du joint, ni le conduit, ni la baie
     fs, rs = front_screw_cut(), rear_screw_cut()
     gaps = {"capot_vers_exterieur": min_distance(fs, outside), "capot_vers_rainure": min_distance(fs, ring(GROOVE[0], GROOVE[1], -1, GROOVE_DEPTH)),
-            "capot_col_vers_exterieur": min_distance(col_screw_cut_front(), outside),
             "coque_vers_exterieur": min_distance(rs, outside), "coque_vers_conduit": min_distance(rs, duct)}
     if not CLIENT:
         pil = cover_nut_cut()
+        gaps |= {"capot_col_vers_exterieur": min_distance(col_screw_cut_front(), outside)}
         gaps |= {"trappe_vers_exterieur": min_distance(pil, box(-90, 90, -90, 90, Z_END - 10, Z_SEAT - 1.5).cut(env)), "trappe_vers_chambre": min_distance(pil, cav)}
     m["screw_walls_mm"] = {k: round(v, 2) for k, v in gaps.items()}
     assert min(gaps["capot_vers_exterieur"], gaps["coque_vers_exterieur"], gaps["coque_vers_conduit"], gaps.get("trappe_vers_chambre", 9.0)) >= 1.5, m["screw_walls_mm"]
     assert gaps["capot_vers_rainure"] >= 0.9 and gaps.get("trappe_vers_exterieur", 9.0) >= 1.5, m["screw_walls_mm"]
-    assert gaps["capot_col_vers_exterieur"] >= 1.0, m["screw_walls_mm"]
+    assert gaps.get("capot_col_vers_exterieur", 9.0) >= 1.0, m["screw_walls_mm"]
     if not CLIENT:
         # siege des vis de la trappe : 1 mm de matiere autour de la tete sur toute la hauteur sous le puits
         seat = union_all(cq.Workplane("XY", origin=(x, y, COVER_HEAD_Z)).circle(cp.HEAD_WELL_R + 1.0).extrude(Z_RF - COVER_HEAD_Z) for x, y in COVER_SCREW_XY)
@@ -1558,21 +1600,23 @@ def export():
     # pose : un cylindre du diametre de la rondelle (+ 0.2), de chaque portee jusqu'au-dela du col, ne rencontre ni le
     # capot ni le manchon : vis et rondelle descendent jusqu'a leur portee, col retire
     z_s, z_top = cp.FRONT_SEAT_Z + 0.05, cp.FRONT_SEAT_Z + cp.WASHER[1] + cp.CAP_HEAD[1] + 0.05
-    driver = union_all(cq.Workplane("XY", origin=(x, y, z_s)).circle(cp.WASHER_WELL_R - 0.1).extrude(z_rim + 5.0 - z_s)
+    # bloc client : seule la vis passe par le col (tete de 5.5 a 0.76 mm de lui) ; la rondelle, trop large de 0.2 mm,
+    # se glisse par le plan de joint dans le puits, ouvert vers la chambre, avant de poser le bloc
+    r_drv = cp.CAP_HEAD[0] / 2 + 0.2 if CLIENT else cp.WASHER_WELL_R - 0.1
+    driver = union_all(cq.Workplane("XY", origin=(x, y, z_s)).circle(r_drv).extrude(z_rim + 5.0 - z_s)
                        for x, y in screw_xy())
     # cle six pans de 2.5 mm (2.9 sur angles, comptee a 3.2) : elle atteint chaque tete a travers le col en place,
     # pour rouvrir sans decoller le coussin ; les vis desserrees restent dans leurs puits
     key = union_all(cq.Workplane("XY", origin=(x, y, z_top)).circle(1.6).extrude(z_rim + 5.0 - z_top) for x, y in screw_xy())
     acc = {"capot": vol(driver.intersect(front)), "manchon": vol(driver.intersect(refs["foam-liner"])), "col_en_place_info": vol(driver.intersect(insert)),
-           "cle_2_5mm_col_en_place": vol(key.intersect(union_all([front, insert, refs["foam-liner"]]))),
-           "cle_2_5mm_jeu_au_col_mm": min_distance(key, insert)}
+           "cle_2_5mm_col_en_place": vol(key.intersect(union_all([front] + col_part + [refs["foam-liner"]]))),
+           "cle_2_5mm_jeu_au_col_mm": min_distance(key, front if CLIENT else insert)}
     m["gasket_compression_mm"] = round(comp, 2)
     # vis serrees : la pointe d'une M3 x 12 doit depasser l'ecrou d'un filet au moins, sans toucher le fond du percage
-    nut_low = {"joint": -cp.NUT_SKIN - 2.4, "col": col_nut_z()[1] - cp.WASHER[1] - 2.4}
-    tip = {"joint": cp.FRONT_SEAT_Z + cp.WASHER[1] - cp.SCREW_LEN,
-           "col": col_screw_tip_z()}
-    hole_low = {"joint": -(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.0), "col": col_screw_tip_z() - 0.8}
-    m["screws"] = {"joint": len(screw_xy()), "trappe": 0 if CLIENT else len(COVER_SCREW_XY), "acces_tournevis_obstacle_mm3": {k: round(v, 2) for k, v in acc.items()},
+    nut_low = {"joint": -cp.NUT_SKIN - 2.4} | ({} if CLIENT else {"col": col_nut_z()[1] - cp.WASHER[1] - 2.4})
+    tip = {"joint": cp.FRONT_SEAT_Z + cp.WASHER[1] - cp.SCREW_LEN} | ({} if CLIENT else {"col": col_screw_tip_z()})
+    hole_low = {"joint": -(cp.SCREW_LEN - cp.BOSS_FRONT_H + 1.0)} | ({} if CLIENT else {"col": col_screw_tip_z() - 0.8})
+    m["screws"] = {"joint": len(screw_xy()), "col": 0 if CLIENT else len(col_screw_xy()), "trappe": 0 if CLIENT else len(COVER_SCREW_XY), "acces_tournevis_obstacle_mm3": {k: round(v, 2) for k, v in acc.items()},
                    "pointe_sous_l_ecrou_mm": {k: round(nut_low[k] - tip[k], 2) for k in tip},
                    "pointe_au_fond_du_percage_mm": {k: round(tip[k] - hole_low[k], 2) for k in tip}}
     assert acc["capot"] < 0.01 and acc["manchon"] < 0.01 and acc["cle_2_5mm_col_en_place"] < 0.01 and acc["cle_2_5mm_jeu_au_col_mm"] >= 1.0, acc
@@ -1584,12 +1628,13 @@ def export():
         m["screws"]["trappe_pointe_sous_le_plafond_mm"] = round(COVER_NUT_Z + COVER_NUT_H - c_tip, 2)
         assert c_tip - (COVER_NUT_Z + 2.4) >= 1.0 and COVER_NUT_Z + COVER_NUT_H - c_tip >= 0.3, m["screws"]
     # col : 1 mm de col plein autour du puits de chaque vis, du dos jusqu'au haut de la tete, et la tete sous l'assise
-    body = cp.body_saddle()
-    hh = COL_SEAT_Z + cp.WASHER[1] + cp.CAP_HEAD[1]
-    shell_ = union_all(cq.Workplane("XY", origin=(x, y, 0)).circle(cp.WASHER_WELL_R + 1.0).circle(cp.WASHER_WELL_R).extrude(hh)
-                       for x, y in col_screw_xy())
-    m["col_screw_wall_fill"] = round(vol(shell_.intersect(body)) / vol(shell_), 4)
-    assert m["col_screw_wall_fill"] > 0.999, "puits d'une vis du col au bord du col, ou tete au-dessus de l'assise"
+    if not CLIENT:
+        body = cp.body_saddle()
+        hh = COL_SEAT_Z + cp.WASHER[1] + cp.CAP_HEAD[1]
+        shell_ = union_all(cq.Workplane("XY", origin=(x, y, 0)).circle(cp.WASHER_WELL_R + 1.0).circle(cp.WASHER_WELL_R).extrude(hh)
+                           for x, y in col_screw_xy())
+        m["col_screw_wall_fill"] = round(vol(shell_.intersect(body)) / vol(shell_), 4)
+        assert m["col_screw_wall_fill"] > 0.999, "puits d'une vis du col au bord du col, ou tete au-dessus de l'assise"
     assert len(screw_xy()) == 4 and refs["joint-screws"].solids().size() == 4 and refs["joint-nuts"].solids().size() == 4
     assert CLIENT or refs["cover-screws"].solids().size() == 2 and refs["cover-nuts"].solids().size() == 2
     log("vis", t)
@@ -1616,10 +1661,10 @@ def export():
     steps = (1.0, 2.0, 4.0, 8.0, 14.0, 22.0, 32.0, 45.0, 60.0)
     stays = union_all([rear, refs["mic"], refs["mic-disc"], refs["bonnette"]])
     mic_on = refs["mic"].union(refs["bonnette"])
-    held = union_all([rear, refs["mic-disc"], front, insert])
+    held = union_all([rear, refs["mic-disc"], front] + col_part)
     # capot visse : le micro, bonnette en place, sort droit par la bouche, ou se decolle d'abord du disque
     # vers l'avant (+y), ou 4 mm suffisent a liberer l'aimant
-    pulls = {"capot_avant_et_col_micro_en_place": (front.union(insert), stays, (0, 0, 1)),
+    pulls = {"capot_avant_et_col_micro_en_place": (union_all([front] + col_part), stays, (0, 0, 1)),
              "micro_et_bonnette_par_la_bouche": (mic_on, held, (0, 0, 1)), "micro_et_bonnette_decolles": (mic_on, held, (0, 1, 0))}
     if not CLIENT:
         pulls["trappe"] = (cover, rear, (0, 0, -1))
@@ -1659,11 +1704,11 @@ def export():
     printed = {
         # retourne depuis le 26 nov. 2026 : joint sur le plateau, appui et diamants en haut. Une copie : mailler le capot
         # lui-meme pour le STL accrochait le maillage a ses faces, que partage le volume d'air, dont le STEP ne se relisait plus
-        "front": wp(front.union(membranes["front"]).val().copy()),
+        "front": wp((front if CLIENT else front.union(membranes["front"])).val().copy()),
         "rear": rear.union(membranes["rear"]).translate((0, 0, -(Z_END if CLIENT else Z_RF))),
-        "assise-col": col_piece(),
     }
     if not CLIENT:
+        printed["assise-col"] = col_piece()
         printed["cover"] = cover.rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, Z_RF))
         # retourne : face haute (contre le capot) sur le plateau, plots imprimes en dernier
         printed["ring"] = build_ring(printed=True).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, -0.02))
@@ -1674,7 +1719,7 @@ def export():
         cp.clean_stl(out / f"{stem}-{n}.stl")
     air = cav.union(duct).union(openings).union(build_outlet())
     air_written = cp.export_step(air, out / f"{stem}-air-volume.step")
-    temoin = temoin_pieces(front)
+    temoin = {} if CLIENT else temoin_pieces(front)  # plus de diamants dans le bloc client
     cdir = out / "coupons"
     cdir.mkdir(exist_ok=True)
     for n, p in temoin.items():
@@ -1712,7 +1757,7 @@ def export():
     # --- web : STL grossiers et manifeste
     t = time.perf_counter()
     # eclate = ordre de montage : baie par l'arriere, le reste par le plan de joint, le micro en dernier par la bouche
-    roles = {"front": ("Capot avant", "black", (0, 0, 135)), "rear": ("Coque arriere", "black", (0, 0, 0)),
+    roles = {"front": ("Bloc avant : capot, assise et col" if CLIENT else "Capot avant", "black", (0, 0, 135)), "rear": ("Coque arriere", "black", (0, 0, 0)),
              "cover": ("Couvercle de la baie", "black", (0, 0, -62)), "ring": ("Anneau lumineux", "translucent", (0, 0, 10)),
              "assise-col": (f"Assise courbe et col {COLLAR_HEIGHT:g} mm", "black", (0, 0, 150)),
              "mic": ("DJI Mic Mini 2", "electronics", (0, 0, 250)), "mic-disc": ("Disque acier 30 mm" + ("" if CLIENT else ", recoupe en bas"), "metal", (0, 0, 62)),
@@ -1729,7 +1774,7 @@ def export():
     for n, p in shown.items():
         f = web / f"{n}.stl"
         tol = WEB_TOL_FINE if n in ("front", "rear", "cover") else WEB_TOL
-        if n == "assise-col":  # bord arrondi de l'assise : en maillage fin, 2.4 Mo
+        if n == "assise-col" or (CLIENT and n == "front"):  # bord arrondi de l'assise : en maillage fin, 2.4 Mo
             tol = (0.15, 0.3)
         cq.exporters.export(p, str(f), tolerance=tol[0], angularTolerance=tol[1])
         if n == "earpad":  # coussin arrondi a plat sur son fond ; la page le pose sur l'assise courbe (padZ de galet-cao.html)

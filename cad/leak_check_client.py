@@ -28,10 +28,9 @@ P, X, Y = lc.P, lc.XX, lc.YY
 
 def parts():
     stem = OUT / "silent-mic-v3-galet"
-    collar = lc.load(f"{stem}-assise-col.stl")
-    collar[:, :, 2] += lc.load(OUT / "web" / "assise-col.stl")[:, :, 2].min() - collar[:, :, 2].min()
+    # le col fait partie du bloc avant depuis le 21 dec. 2026 : plus de piece lc.COLLAR
     return {lc.FRONT: lc.load(f"{stem}-front.stl"), lc.REAR: lc.load(f"{stem}-rear.stl") + np.array([0, 0, Z_END]),
-            lc.COLLAR: collar, lc.GASKET: lc.load(OUT / "web" / "gasket.stl")}
+            lc.GASKET: lc.load(OUT / "web" / "gasket.stl")}
 
 
 def add_marks(mat, axes):

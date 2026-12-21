@@ -151,16 +151,16 @@ project temoin-diamant "$tmp/pla.json" "$c/temoin-diamant-capot.stl" "$c/temoin-
 project gabarit-joint "$tmp/pla.json" "$c/gabarit-joint.stl"
 fi
 if [ "$only" = client ]; then
-  # variante client (21 dec. 2026) : meme capot et meme col, coque arriere fermee a deux tours. Pleine comme le corps,
+  # variante client (21 dec. 2026) : bloc avant d'une piece, coque arriere fermee a deux tours. Pleine comme le corps,
   # puis allegee a 50 % et a 20 % (4 parois partout : les parois de 3 mm restent pleines, seules les zones epaisses se
   # creusent) pour chiffrer le poids gagne
   b=cad/out/v3-galet-client/silent-mic-v3-galet
   for fill in 100 50 20; do
     [ "$fill" = 100 ] && pre=client solid=1 f= || pre=client-$fill solid=0 f=$fill
     [ "$fill" = 20 ] && f=
-    SOLID=$solid FILL=$f SUP=off project $pre-capot-avant "$tmp/pla.json" "$b-front.stl"
+    # bloc avant (capot, assise et col d'une piece, 21 dec. 2026) : joint au plateau et sans support, comme le capot
+    SOLID=$solid FILL=$f SUP=off project $pre-bloc-avant "$tmp/pla.json" "$b-front.stl"
     SOLID=$solid FILL=$f SUP=plate project $pre-coque-arriere "$tmp/pla.json" "$b-rear.stl"
-    SOLID=$solid FILL=$f project $pre-assise "$tmp/pla.json" "$b-assise-col.stl"
   done
 elif [ "$only" != essai ]; then
   b=cad/out/v3-galet/silent-mic-v3-galet

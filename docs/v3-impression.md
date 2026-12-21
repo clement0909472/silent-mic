@@ -98,66 +98,77 @@ Sans support, par dessin : au-dessus de chaque écrou, le plafond de son logemen
 
 ## Variante client sans lumière (21 décembre 2026)
 
-Proto simplifié à faire essayer à des clients (demande de Clément). Rien n'est imprimé : géométrie contrôlée dans la CAO et sur les fichiers à imprimer, acoustique estimée au modèle (`docs/v3-simulation.md`).
+Proto simplifié à faire essayer à des clients (demande de Clément) : **2 pièces imprimées et 4 vis**. Rien n'est imprimé : géométrie contrôlée dans la CAO et sur les fichiers à imprimer, acoustique estimée au modèle (`docs/v3-simulation.md`).
 
-![Coupes de la variante client](img/v3-client-coupes.png)
+![Bloc avant et passage de la clé](img/v3-client-bloc.png)
 
-**Ce qui ne change pas** : la forme extérieure (104 × 77 × 83,3 mm, 117,8 avec le col), le capot avant, le col, le coussin, le joint, les 4 vis du joint, la place du micro. Les fichiers du capot et du col sont les mêmes à l'octet près que ceux de la version lumineuse.
+![Coupes de la coque arrière client](img/v3-client-coupes.png)
 
-**Ce qui change, dans la coque arrière seulement** :
+**Ce qui ne change pas** : la forme extérieure (104 × 77 mm, 117,8 mm de long avec le col), la forme de l'assise et du col validée au visage (rayon 53, col de 20 mm, à la même hauteur au dixième près), le coussin, le joint mousse du plan de joint, ses 4 vis et leurs écrous, la place du micro.
 
 | | Version lumineuse (v17) | Variante client |
 |---|---|---|
+| Pièces imprimées | 5 : col, capot, anneau, coque, trappe | 2 : bloc avant (capot, assise et col), coque arrière |
+| Vis et écrous | 10 : 4 du joint, 4 du col, 2 de la trappe | 4 : celles du joint, serrées à travers le col |
+| Col | vissé sur le capot, sur 4 diamants et un anneau de mousse | d'une pièce avec le capot : plus de joint devant la bouche |
 | Dos | trappe vissée, baie de batterie, interrupteur, USB-C | fermé d'une pièce, 3,8 mm |
 | Lumière | anneau, filament LED, tunnel des fils | aucune |
 | Évent | 1 tour, 42 mm² (3,86 × 12,1), 177 mm | 2 tours l'un sous l'autre, 67 mm² (5 × 15), 304 mm |
 | Sortie | ouverture unique, 56 mm² | la même, élargie : 70 mm² (l'air y va 20 % moins vite) |
 | Amortisseur | aucun | trou de 15 mm² au milieu du trajet vers une poche de mousse (obligatoire) |
-| Chambre (air et mousse) | 199,5 cm³ | 205,5 cm³ : elle descend dans la place de la batterie |
+| Chambre (air et mousse) | 199,5 cm³ | 202,1 cm³ |
 | Cloison conduit / chambre | 3,75 mm | 2,5 mm |
-| Pièces imprimées, pleines | 267 g (5 pièces) | 254 g (3 pièces) |
-| Vis et écrous | 6 | 4 (plus de trappe) |
+| Pièces imprimées, pleines | 267 g | 265 g |
 
-Au modèle : effort pour parler en baisse de 25 % (36 Pa contre 48 à 0,2 L/s), réduction du bruit inchangée (25,2 dB(A) contre 25,4, 6 dB à 100 Hz dans les deux cas). Le second tour sert donc à élargir le conduit sans perdre en isolation, pas à isoler davantage. La place de la batterie est prise par le tour du bas et par la chambre : la taille extérieure ne change pas.
+Au modèle : effort pour parler en baisse de 25 % (36 Pa contre 48 à 0,2 L/s), réduction du bruit égale (25,1 dB(A) contre 25,7, 6 dB à 100 Hz dans les deux cas). Le second tour sert à élargir le conduit sans perdre en isolation ; le compromis possible est chiffré dans `docs/v3-simulation.md`. La place de la batterie est prise par le tour du bas : la taille extérieure ne change pas.
 
-**Projet à ouvrir** : `cad/out/v3-galet-client/print/silent-mic-client-v01.3mf` (`SILENT_MIC_VARIANT=client python3 cad/bambu_projet.py`). Chaque plaque redonne la durée et la masse de son projet d'une pièce.
+### Bloc avant : capot, assise et col d'une pièce
+
+Demande de Clément du 21 décembre : moins de vissages, sans perdre l'étanchéité. Le col n'a plus besoin d'être interchangeable (forme validée le 24 novembre) : il est fondu dans le capot. Disparaissent les 4 vis du col, leurs 4 écrous et rondelles, les 4 diamants de centrage, l'anneau de mousse de 1 mm à découper et à percer, et le seul joint qui restait devant la bouche. Le joint du plan de joint (languette, rainure, mousse 3 × 2, 4 vis) est inchangé : c'est lui qui a donné l'étanchéité constatée à l'essai.
+
+- **Accès aux vis** : les 4 vis du joint sont à l'aplomb de l'intérieur du col. La clé six pans de 2,5 descend droit dans le col, à 1,9 mm de sa paroi (contrôle de l'export). Tête à 55 mm sous la crête du col : il faut le grand côté de la clé (56 mm sur une clé coudée normale, à vérifier sur celle de Clément) ou un tournevis six pans. Le petit côté, qui sert de levier, passe juste au-dessus du col : serrage par quarts de tour.
+- **Pose des vis** : la tête passe dans le col (0,8 mm de jeu), la rondelle non (trop large de 0,2 mm). Bloc en main, avant de le poser : glisser chaque rondelle puis sa vis par le dessous, dans son puits ouvert vers la chambre, à 4 mm du plan de joint. Les 4 pointes dépassent alors de 7,5 mm et guident le bloc sur la coque.
+- **Impression** : joint sur le plateau, comme le capot, sans support. Le dessous du col est un cône à 38° de la verticale qui part du fond du coussin. Bambu Studio, supports automatiques activés, n'en demande que dans la rainure du joint (cas connu du capot, supports coupés) et aucun ailleurs.
+- **Coût** : 3,4 cm³ de chambre (1,7 %) et 1,7 cm³ de manchon pris par le cône ; 0,2 dB(A) au modèle. Le manchon se découpe au même patron et s'écrase un peu plus sous le col.
+
+**Projet à ouvrir** : `cad/out/v3-galet-client/print/silent-mic-client-v02.3mf` (`SILENT_MIC_VARIANT=client python3 cad/bambu_projet.py`). Chaque plaque redonne la durée et la masse de son projet d'une pièce. Le projet `silent-mic-client-v01.3mf` garde le capot et le col séparés (8 vis), pour qui a déjà ces deux pièces.
 
 | Plaque | Pièce | Temps | Filament |
 |---|---|---|---|
-| 1 | col (le même) | 2 h 22 | 83 g |
-| 2 | capot avant (le même), sans support | 1 h 49 | 56 g |
-| 3 | coque arrière client, dos sur le plateau ; un seul support, dehors, sous la lèvre de la sortie (comme la v17) | 3 h 26 | 115 g |
-| 4 | patrons de découpe : joint, fond client, demi-manchon | 16 min | 5 g |
-| 5 | col allégé (20 %) | 1 h 34 | 48 g |
-| 6 | capot avant allégé (20 %) | 1 h 26 | 43 g |
-| 7 | coque arrière client allégée (20 %) | 2 h 47 | 92 g |
+| 1 | bloc avant (capot et col), sans support | 4 h 01 | 150 g |
+| 2 | coque arrière client, dos sur le plateau ; un seul support, dehors, sous la lèvre de la sortie (comme la v17) | 3 h 26 | 115 g |
+| 3 | patrons de découpe : joint, fond client, demi-manchon | 16 min | 5 g |
+| 4 | bloc avant allégé (20 %) | 2 h 31 | 86 g |
+| 5 | coque arrière client allégée (20 %) | 2 h 47 | 92 g |
 
 ### Remplissage partiel : poids gagné
 
-Tranchage Bambu Studio des trois pièces, 4 périmètres partout (`cad/bambu_3mf.sh client`) :
+Tranchage Bambu Studio des deux pièces, 4 périmètres partout (`cad/bambu_3mf.sh client`) :
 
-| Remplissage | Capot | Coque | Col | Total | Durée |
-|---|---|---|---|---|---|
-| 100 % | 56,2 g | 115,1 g | 82,9 g | 254 g | 7 h 37 |
-| 50 % | 48,3 g | 100,7 g | 61,1 g | 210 g (moins 17 %) | 6 h 42 |
-| 20 % | 43,3 g | 91,6 g | 48,1 g | 183 g (moins 28 %) | 5 h 47 |
+| Remplissage | Bloc avant | Coque | Total | Durée |
+|---|---|---|---|---|
+| 100 % | 149,5 g | 115,1 g | 265 g | 7 h 27 |
+| 50 % | 110,2 g | 100,7 g | 211 g (moins 20 %) | 6 h 21 |
+| 20 % | 86,4 g | 91,6 g | 178 g (moins 33 %) | 5 h 18 |
 
-Le col porte la moitié du gain (35 g sur 71) : c'est la seule pièce massive. Les parois de 3 mm et la cloison de 2,5 mm sortent pleines quel que soit le taux (4 périmètres de chaque côté) ; seules les zones épaisses se creusent (col, barrages, bossages, dessous du tour du bas). Au modèle, une coque 4 fois moins raide ne coûte rien (0,03 dB(A)) et 10 fois moins raide 0,4 dB(A) : l'évent et le joint dominent. Non mesuré : ce que perd la sensation de produit fini, et le bruit de manipulation transmis au micro par une coque plus légère. Ordre d'essai conseillé : la coque client pleine (plaque 3) montée avec le capot et le col déjà imprimés, pour ne juger que le nouvel évent ; puis la coque allégée (plaque 7) à la place, même géométrie, pour ne juger que le remplissage ; le col allégé (plaque 5, moins 35 g, la pièce la plus épaisse : deux peaux pleines d'environ 1,7 mm autour du remplissage) en dernier.
+Le bloc avant porte l'essentiel du gain (63 g sur 87) : l'assise est la seule zone massive. Les parois de 3 mm et la cloison de 2,5 mm sortent pleines quel que soit le taux (4 périmètres de chaque côté) ; seules les zones épaisses se creusent (assise, barrages, bossages, dessous du tour du bas). Au modèle, une coque 4 fois moins raide ne coûte rien (0,03 dB(A)) et 10 fois moins raide 0,4 dB(A) : l'évent et le joint dominent. Non mesuré : la tenue des bossages de vis à 20 % sous un serrage franc, ce que perd la sensation de produit fini, et le bruit de manipulation transmis au micro par une coque plus légère. Ordre d'essai conseillé : les deux pièces pleines d'abord, pour ne juger que le nouvel évent ; puis les plaques 4 et 5, même géométrie, pour ne juger que le remplissage.
 
 ### Montage : ce qui diffère
 
 1. Disque d'acier de 30 mm collé entier sur la plaque du micro, au ras de son haut (plus de recoupe : le fond est 18 mm plus bas).
 2. Mousse du fond : deux couches identiques de 10 mm au patron FOND (47 × 23 mm, 17 cm³), bord droit contre la plaque du micro, coin retiré du côté de l'entrée de l'évent (à gauche, plaque en bas). Posées au fond du puits, sans colle : le puits se resserre et le micro les coiffe.
-3. **Bande de mousse de l'amortisseur** : 19 × 7 mm découpés dans la plaque de 10 mm, glissée debout, sans colle, dans la poche derrière la plaque du micro (9 × 5,6 mm, 18,5 mm de profondeur), capot retiré. Sans elle, le conduit long résonne vers 500 Hz : 5 à 7 dB(A) perdus.
-4. Le reste est inchangé : manchon avant, joint, capot et ses 4 vis, col, coussin, micro par la bouche.
+3. **Bande de mousse de l'amortisseur** : 19 × 7 mm découpés dans la plaque de 10 mm, glissée debout, sans colle, dans la poche derrière la plaque du micro (9 × 5,6 mm, 18,5 mm de profondeur), avant de poser le bloc. Sans elle, le conduit long résonne vers 500 Hz : 5 à 7 dB(A) perdus.
+4. Écrous dans les 4 logements de la coque, joint mousse dans la rainure, manchon dans le bloc avant.
+5. Rondelles et vis dans le bloc avant par le dessous, bloc posé sur la coque, serrage franc en croix à travers le col.
+6. Coussin collé sur l'assise, micro par la bouche. Plus de col à visser.
 
 ### Contrôles passés
 
-- Export de la CAO (`SILENT_MIC_VARIANT=client cad/guarded.sh -m 6 -t 600 .venv/bin/python cad/silent_mic_v3_galet.py`) : solides valides, aucune interférence, capot et micro se retirent droit, parois d'au moins 3,05 mm vers l'extérieur, passage libre de 953 mm² (14 fois le conduit), aucune alerte.
+- Export de la CAO (`SILENT_MIC_VARIANT=client cad/guarded.sh -m 6 -t 600 .venv/bin/python cad/silent_mic_v3_galet.py`) : solides valides, aucune interférence, bloc avant et micro se retirent droit, doigts simulés sans contact rigide, clé de 2,5 à 1,91 mm du col, parois d'au moins 3,05 mm vers l'extérieur, passage libre de 953 mm² (14 fois le conduit), aucune alerte.
 - Étanchéité sur les fichiers à imprimer (`cad/leak_check_client.py`, voxels de 0,25 mm) : la chambre ne rejoint l'extérieur que par l'évent ; sortie bouchée, elle est étanche ; un bouchon d'essai dans le tour du haut, ou dans le tour du bas trou de l'amortisseur fermé, coupe tout passage (aucun raccourci entre les tours) ; un trou témoin de 1 mm² est détecté. Sections lues : 67,5 et 67,3 mm² pour les tours, 69,6 à l'entrée, 15,5 au trou. Le modèle acoustique décrit ces pièces à 0,1 % près une fois recalé (conductivité 0,2150 mm).
 - La version lumineuse n'a pas bougé : mêmes fichiers d'impression à l'octet près après la modification de la CAO.
 
-Non fait pour cette variante : éprouvette de sortie (sa coupe traverserait le tour du bas), relecture indépendante des exports (`cad/check_exports.py`), visionneuse en ligne et Onshape.
+Non fait pour cette variante : éprouvette de sortie (sa coupe traverserait le tour du bas), relecture indépendante des exports (`cad/check_exports.py`), visionneuse en ligne et Onshape. Le serrage à travers le col n'a pas été essayé avec la clé de Clément.
 
 ## Contrôles avant impression
 

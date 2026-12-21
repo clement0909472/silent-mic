@@ -120,9 +120,9 @@
   "screw_walls_mm": {
     "capot_vers_exterieur": 6.47,
     "capot_vers_rainure": 0.97,
-    "capot_col_vers_exterieur": 1.17,
     "coque_vers_exterieur": 5.6,
     "coque_vers_conduit": 4.89,
+    "capot_col_vers_exterieur": 1.17,
     "trappe_vers_exterieur": 4.66,
     "trappe_vers_chambre": 5.0
   },
@@ -130,6 +130,7 @@
   "gasket_compression_mm": 0.55,
   "screws": {
     "joint": 4,
+    "col": 4,
     "trappe": 2,
     "acces_tournevis_obstacle_mm3": {
       "capot": 0.0,

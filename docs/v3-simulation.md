@@ -129,6 +129,21 @@ L'amortisseur est une dérivation : un trou de 15 mm² relie le milieu du trajet
 
 Remplissage partiel : la raideur de la coque divisée par 2 ne change rien, par 4 coûte 0,03 dB(A), par 10 coûte 0,4 dB(A), par 30 coûte 3,4 dB(A). Avec 4 périmètres, les parois de 3 mm restent pleines : un remplissage de 20 % ne touche que les zones épaisses. Poids et durées : `docs/v3-impression.md`.
 
+### Pourquoi le second tour ne réduit pas le bruit : le réglage choisi (21 déc. 2026)
+
+Question de Clément : conduit élargi et coudé, mais ni gain acoustique ni gros gain d'air, est-ce cohérent ? Oui : élargir et allonger tirent en sens opposé. Un conduit plus large laisse sortir plus d'air et plus de son, un conduit plus long laisse sortir moins de son et freine un peu plus l'air. Dans les graves, l'isolation dépend du rapport longueur sur section (177 / 42 = 4,2 pour la v17, 304 / 67 = 4,5 pour la variante client : presque égal), l'effort dépend surtout de la section. La longueur gagnée par le second tour peut donc se dépenser en air ou en silence. Estimations du modèle, même trajet de 304 mm, seule la largeur des deux tours change :
+
+| Section des deux tours | Effort à 0,2 L/s | 100 Hz | Voix complète |
+|---|---|---|---|
+| v17 pour mémoire (1 tour, 42 mm², 177 mm) | 48 Pa (60 avec l'écran de mousse du modèle) | 6,5 dB | 25,7 dB(A) |
+| 67 mm² (livré : tout pour l'air) | 36 Pa | 6,2 dB | 25,2 dB(A) |
+| 60 mm² | 43 Pa | 7,2 dB | 26,0 dB(A) |
+| 54 mm² (effort de la v17) | 53 Pa | 8,2 dB | 26,8 dB(A) |
+| 47 mm² | 69 Pa | 9,2 dB | 27,6 dB(A) |
+| 42 mm² (tout pour le silence) | 87 Pa | 10,0 dB | 28,2 dB(A) |
+
+Le réglage livré suit la demande du 21 décembre (moins de pression en parlant). Le niveau au micro ne bouge dans aucun de ces cas (135,8 à 136,4 dB SPL).
+
 ### Niveau sonore au micro : ni l'évent ni la variante client n'y changent rien (21 déc. 2026)
 
 Retour de Clément : le plus gênant n'est pas l'effort pour parler mais le micro, qui « comprend mal ». Deux pressions à ne pas confondre. La pression du souffle (lente, celle qui rend la parole dure) dépend de l'évent : 36 Pa à 0,2 L/s dans la variante client contre 48. La pression sonore de la voix (celle que le micro enregistre) dépend du volume de la chambre et de la force de la voix. Estimations du modèle 1D à voix normale, source à débit constant, pessimiste sous 300 Hz, non mesurées :

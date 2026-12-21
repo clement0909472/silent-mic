@@ -9,7 +9,7 @@
   "second_tour_et_trou_bouches_chambre_etanche": true,
   "premier_tour_bouche_parois_non_epaissies_chambre_etanche": true,
   "temoin_trou_1mm2_detecte": true,
-  "volume_chambre_cm3": 214.6,
+  "volume_chambre_cm3": 210.2,
   "volume_conduit_cm3": 21.66,
   "sortie_section_dans_la_paroi_mm2": {
     "0.3": 114.6,
@@ -35,10 +35,10 @@
     "rapport": 1.001,
     "inconnues": 2357592
   },
-  "volume_chambre_modele_1d_cm3": 205.5,
+  "volume_chambre_modele_1d_cm3": 202.1,
   "event_longueur_equivalente_mm": 314.0,
   "resonance_helmholtz_hz": {
-    "pieces_imprimees": 54.7,
-    "modele_1d": 55.8
+    "pieces_imprimees": 55.2,
+    "modele_1d": 56.3
   }
 }

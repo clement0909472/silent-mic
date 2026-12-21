@@ -4,7 +4,7 @@
   "parts": [
     {
       "file": "front.stl",
-      "label": "Capot avant",
+      "label": "Bloc avant : capot, assise et col",
       "role": "black",
       "explode": [
         0,
@@ -20,16 +20,6 @@
         0,
         0,
         0
-      ]
-    },
-    {
-      "file": "assise-col.stl",
-      "label": "Assise courbe et col 20 mm",
-      "role": "black",
-      "explode": [
-        0,
-        0,
-        150
       ]
     },
     {
@@ -116,26 +106,6 @@
       "file": "joint-nuts.stl",
       "label": "Ecrous M3 du joint",
       "role": "metal",
-      "explode": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "file": "temoin-diamant-capot.stl",
-      "label": "Temoin du col : capot",
-      "role": "coupon",
-      "explode": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "file": "temoin-diamant-col.stl",
-      "label": "Temoin du col : col",
-      "role": "coupon",
       "explode": [
         0,
         0,

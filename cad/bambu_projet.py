@@ -59,16 +59,14 @@ PLATES = [
 
 
 if CLIENT:
-    # memes capot et col que la version lumineuse ; la coque est fermee d'une piece (ni anneau ni trappe). Plaques 5 a 7 :
-    # les memes pieces allegees (4 parois, 20 % : les parois de 3 mm restent pleines), pour juger le poids en main
+    # bloc avant (capot, assise et col d'une piece) et coque fermee : 2 pieces, 4 vis. Plaques 4 et 5 : les memes pieces
+    # allegees (4 parois, 20 % : les parois de 3 mm restent pleines), pour juger le poids en main
     PLATES = [
-        ("1 Col", f"{B}-assise-col.stl", 1, SOLID, "client-assise"),
-        ("2 Capot avant", f"{B}-front.stl", 1, SOLID, "client-capot-avant"),
-        ("3 Coque arriere client", f"{B}-rear.stl", 1, SOLID | ON_PLATE, "client-coque-arriere"),
-        ("4 Patrons de decoupe (joint, mousses)", [str(LUMIERE / "coupons" / "gabarit-joint.stl")] + [str(OUT / "foam" / f"gabarit-{n}.stl") for n in ("fond", "manchon")], 1, {}, None),
-        ("5 Col allege (20 %)", f"{B}-assise-col.stl", 1, {}, "client-20-assise"),
-        ("6 Capot avant allege (20 %)", f"{B}-front.stl", 1, {}, "client-20-capot-avant"),
-        ("7 Coque arriere client allegee (20 %)", f"{B}-rear.stl", 1, ON_PLATE, "client-20-coque-arriere"),
+        ("1 Bloc avant (capot et col)", f"{B}-front.stl", 1, SOLID, "client-bloc-avant"),
+        ("2 Coque arriere client", f"{B}-rear.stl", 1, SOLID | ON_PLATE, "client-coque-arriere"),
+        ("3 Patrons de decoupe (joint, mousses)", [str(LUMIERE / "coupons" / "gabarit-joint.stl")] + [str(OUT / "foam" / f"gabarit-{n}.stl") for n in ("fond", "manchon")], 1, {}, None),
+        ("4 Bloc avant allege (20 %)", f"{B}-front.stl", 1, {}, "client-20-bloc-avant"),
+        ("5 Coque arriere client allegee (20 %)", f"{B}-rear.stl", 1, ON_PLATE, "client-20-coque-arriere"),
     ]
 
 

@@ -5,7 +5,7 @@
   "envelope_mm": [
     104.0,
     77.0,
-    83.3
+    81.0
   ],
   "length_with_collar_mm": 117.8,
   "palm_section_mm": [
@@ -17,12 +17,12 @@
     77.0
   ],
   "nose_clearance_ymax_mm": 38.5,
-  "cavity_air_plus_foam_cm3": 205.5,
-  "cavity_air_only_cm3": 168.0,
+  "cavity_air_plus_foam_cm3": 202.1,
+  "cavity_air_only_cm3": 166.3,
   "foam_cm3": {
     "foam-disc": 17.0,
-    "foam-liner": 20.5,
-    "total": 37.5
+    "foam-liner": 18.8,
+    "total": 35.8
   },
   "free_passage_min_mm2": {
     "area": 953,
@@ -126,31 +126,28 @@
   "screw_walls_mm": {
     "capot_vers_exterieur": 10.1,
     "capot_vers_rainure": 0.97,
-    "capot_col_vers_exterieur": 1.17,
     "coque_vers_exterieur": 10.57,
     "coque_vers_conduit": 3.79
   },
   "gasket_compression_mm": 0.55,
   "screws": {
     "joint": 4,
+    "col": 0,
     "trappe": 0,
     "acces_tournevis_obstacle_mm3": {
       "capot": 0.0,
       "manchon": 0.0,
-      "col_en_place_info": 23.09,
+      "col_en_place_info": 0.0,
       "cle_2_5mm_col_en_place": 0.0,
       "cle_2_5mm_jeu_au_col_mm": 1.91
     },
     "pointe_sous_l_ecrou_mm": {
-      "joint": 3.9,
-      "col": 1.6
+      "joint": 3.9
     },
     "pointe_au_fond_du_percage_mm": {
-      "joint": 0.5,
-      "col": 0.8
+      "joint": 0.5
     }
   },
-  "col_screw_wall_fill": 1.0,
   "interferences": [],
   "demontage_volume_commun_mm3": {
     "capot_avant_et_col_micro_en_place": {
@@ -249,15 +246,11 @@
   ],
   "flat_faces_note": "plans > 35 mm : appui du coussin (couvert par le coussin, voulu plat) et face arriere du dos (maquette)",
   "mass_g_solid_pla": {
-    "front": 51.6,
+    "front": 137.1,
     "rear": 105.2,
-    "assise-col": 76.0,
-    "total": 232.8
+    "total": 242.3
   },
   "warn": [],
   "fail": [],
-  "temoin_diamant_cm3": {
-    "capot": 3.79,
-    "col": 7.72
-  }
+  "temoin_diamant_cm3": {}
 }
