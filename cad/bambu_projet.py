@@ -58,15 +58,14 @@ PLATES = [
 ]
 
 
+HALF = {"sparse_infill_density": "50%"}
 if CLIENT:
-    # bloc avant (capot, assise et col d'une piece) et coque fermee : 2 pieces, 4 vis. Plaques 4 et 5 : les memes pieces
-    # allegees (4 parois, 20 % : les parois de 3 mm restent pleines), pour juger le poids en main
+    # bloc avant (capot, assise et col d'une piece) et coque fermee : 2 pieces, 4 vis, a 50 % de remplissage (Clement,
+    # 22 dec. 2026). 4 parois partout : les parois de 3 mm et la cloison du conduit restent pleines
     PLATES = [
-        ("1 Bloc avant (capot et col)", f"{B}-front.stl", 1, SOLID, "client-bloc-avant"),
-        ("2 Coque arriere client", f"{B}-rear.stl", 1, SOLID | ON_PLATE, "client-coque-arriere"),
+        ("1 Bloc avant (capot et col)", f"{B}-front.stl", 1, HALF, "client-50-bloc-avant"),
+        ("2 Coque arriere client", f"{B}-rear.stl", 1, HALF | ON_PLATE, "client-50-coque-arriere"),
         ("3 Patrons de decoupe (joint, mousses)", [str(LUMIERE / "coupons" / "gabarit-joint.stl")] + [str(OUT / "foam" / f"gabarit-{n}.stl") for n in ("fond", "manchon")], 1, {}, None),
-        ("4 Bloc avant allege (20 %)", f"{B}-front.stl", 1, {}, "client-20-bloc-avant"),
-        ("5 Coque arriere client allegee (20 %)", f"{B}-rear.stl", 1, ON_PLATE, "client-20-coque-arriere"),
     ]
 
 

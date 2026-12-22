@@ -131,15 +131,13 @@ Demande de Clément du 21 décembre : moins de vissages, sans perdre l'étanché
 - **Impression** : joint sur le plateau, comme le capot, sans support. Le dessous du col est un cône à 38° de la verticale qui part du fond du coussin. Bambu Studio, supports automatiques activés, n'en demande que dans la rainure du joint (cas connu du capot, supports coupés) et aucun ailleurs.
 - **Coût** : 3,4 cm³ de chambre (1,7 %) et 1,7 cm³ de manchon pris par le cône ; 0,2 dB(A) au modèle. Le manchon se découpe au même patron et s'écrase un peu plus sous le col.
 
-**Projet à ouvrir** : `cad/out/v3-galet-client/print/silent-mic-client-v02.3mf` (`SILENT_MIC_VARIANT=client python3 cad/bambu_projet.py`). Chaque plaque redonne la durée et la masse de son projet d'une pièce. Le projet `silent-mic-client-v01.3mf` garde le capot et le col séparés (8 vis), pour qui a déjà ces deux pièces.
+**Projet à ouvrir** : `cad/out/v3-galet-client/print/silent-mic-client-v03.3mf` (`SILENT_MIC_VARIANT=client python3 cad/bambu_projet.py`), les deux pièces à 50 % de remplissage (Clément, 22 décembre). Chaque plaque redonne la durée et la masse de son projet d'une pièce. Les mêmes pièces pleines et à 20 % restent dans `silent-mic-client-v02.3mf` ; `silent-mic-client-v01.3mf` garde le capot et le col séparés (8 vis), pour qui a déjà ces deux pièces.
 
 | Plaque | Pièce | Temps | Filament |
 |---|---|---|---|
-| 1 | bloc avant (capot et col), sans support | 4 h 01 | 150 g |
-| 2 | coque arrière client, dos sur le plateau ; un seul support, dehors, sous la lèvre de la sortie (comme la v17) | 3 h 26 | 115 g |
+| 1 | bloc avant (capot et col), sans support | 3 h 13 | 110 g |
+| 2 | coque arrière client, dos sur le plateau ; un seul support, dehors, sous la lèvre de la sortie (comme la v17) | 3 h 08 | 101 g |
 | 3 | patrons de découpe : joint, fond client, demi-manchon | 16 min | 5 g |
-| 4 | bloc avant allégé (20 %) | 2 h 31 | 86 g |
-| 5 | coque arrière client allégée (20 %) | 2 h 47 | 92 g |
 
 ### Remplissage partiel : poids gagné
 
@@ -151,7 +149,7 @@ Tranchage Bambu Studio des deux pièces, 4 périmètres partout (`cad/bambu_3mf.
 | 50 % | 110,2 g | 100,7 g | 211 g (moins 20 %) | 6 h 21 |
 | 20 % | 86,4 g | 91,6 g | 178 g (moins 33 %) | 5 h 18 |
 
-Le bloc avant porte l'essentiel du gain (63 g sur 87) : l'assise est la seule zone massive. Les parois de 3 mm et la cloison de 2,5 mm sortent pleines quel que soit le taux (4 périmètres de chaque côté) ; seules les zones épaisses se creusent (assise, barrages, bossages, dessous du tour du bas). Au modèle, une coque 4 fois moins raide ne coûte rien (0,03 dB(A)) et 10 fois moins raide 0,4 dB(A) : l'évent et le joint dominent. Non mesuré : la tenue des bossages de vis à 20 % sous un serrage franc, ce que perd la sensation de produit fini, et le bruit de manipulation transmis au micro par une coque plus légère. Ordre d'essai conseillé : les deux pièces pleines d'abord, pour ne juger que le nouvel évent ; puis les plaques 4 et 5, même géométrie, pour ne juger que le remplissage.
+Le bloc avant porte l'essentiel du gain (63 g sur 87) : l'assise est la seule zone massive. Les parois de 3 mm et la cloison de 2,5 mm sortent pleines quel que soit le taux (4 périmètres de chaque côté) ; seules les zones épaisses se creusent (assise, barrages, bossages, dessous du tour du bas). Au modèle, une coque 4 fois moins raide ne coûte rien (0,03 dB(A)) et 10 fois moins raide 0,4 dB(A) : l'évent et le joint dominent. Non mesuré : la tenue des bossages de vis à 20 % sous un serrage franc, ce que perd la sensation de produit fini, et le bruit de manipulation transmis au micro par une coque plus légère. **Retenu : 50 %** (Clément, 22 décembre) : 54 g et 1 h 06 de moins qu'en plein, sans perte au modèle, et plus de matière autour des vis qu'à 20 %.
 
 ### Montage : ce qui diffère
 
