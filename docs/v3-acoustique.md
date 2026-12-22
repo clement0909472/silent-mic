@@ -85,7 +85,7 @@ La surpression et le plafond suffisent donc à reproduire la panne, niveau par n
 | Capuchon, toit de 1,0 mm (deux trous) | 55 dB | 41 dB | 0,07 mm |
 | Boîte, face de 1,4 mm et dos de 1,6 mm | 28 dB | 17 dB | 0,16 mm |
 
-La baisse réelle est entre les deux colonnes ; il en faut 20 à 30. Le petit toit résonne plus haut que la grande face (3,1 à 6,9 kHz contre 2,2 à 4,3 kHz), il colore donc moins la voix. En échange, sa poche est plus petite et supporte moins de fuite.
+La baisse réelle est entre les deux colonnes ; il en faut 20 à 30. Le petit toit résonne plus haut que la grande face (3,1 à 6,9 kHz contre 2,4 à 4,3 kHz), il colore donc moins la voix. En échange, sa poche est plus petite et supporte moins de fuite.
 
 ![Capuchon et boîte d'essai](img/v3-capuchon-essai.png)
 
