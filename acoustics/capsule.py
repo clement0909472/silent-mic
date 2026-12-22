@@ -74,7 +74,7 @@ def selfcheck():
 def main():
     """Pieces de cad/capsule_essai.py : la baisse reelle est entre les deux colonnes."""
     boxed = lambda clamped: sum(plate_compliance(29.4, 28.9, t, clamped)[0] for t in (1.4, 1.6))  # face et dos
-    rows = [("capuchon, toit de %.1f mm" % t, lambda k, t=t: plate_compliance(23, 12, t, k)[0], 1.3) for t in (0.6, 1.0)] + [("boite, face et dos", boxed, 1.84)]
+    rows = [("capuchon, toit de %.1f mm" % t, lambda k, t=t: plate_compliance(21, 12, t, k)[0], 1.1) for t in (0.6, 1.0)] + [("boite, face et dos", boxed, 1.81)]
     print("piece | bords encastres | bords articules | fuite qui annule tout a 90 Hz")
     for name, compliance, pocket in rows:
         c, cs = compliance(True), compliance(False)
