@@ -15,4 +15,4 @@ corps-capot-avant : 1h49, 56.20 g, blocs de support au controle=472, retranche :
 corps-trappe : 0h29, 16.41 g, blocs de support au controle=0, retranche : 29m 14s
 corps-coque-arriere : 3h21, 110.13 g, blocs de support au controle=374, retranche : 3h 21m 35s
 essai-boite : 0h18, 7.25 g, blocs de support au controle=0, retranche : 18m 4s
-essai-capuchon : 0h39, 13.29 g, blocs de support au controle=50, retranche : 39m 53s
+essai-capuchon : 0h41, 13.52 g, blocs de support au controle=74, retranche : 41m 51s

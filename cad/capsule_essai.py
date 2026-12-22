@@ -45,13 +45,19 @@ CAP_WALL, CAP_EDGE = 1.6, 0.84  # paroi, bord bas aminci pour que le ruban passe
 ROOFS = {"06": (0.6, 1), "10": (1.0, 2)}  # epaisseur du toit, trous de reperage
 GRIP_W, GRIP_D, GRIP_Z = 12.0, 10.0, (15.4, 23.4)  # bloc a pincer, au milieu de la bouche
 CAP_HALF = 15.1
-LEDGE_X, LEDGE_Z = 12.5, 4.0  # epaulement ou les crochets s'appuient, au-dessus du ruban
+LEDGE_X, LEDGE_Z = 13.3, 4.0  # epaulement ou les crochets s'appuient, au-dessus du ruban
 
 # etrier
-HUG, ARM, HOOK, WEDGE = 0.25, 1.8, 2.4, 0.364  # jeu au micro, epaisseur des bras, prise des crochets, pente de leur dessous (20 degres)
-TIGHT = 0.35  # crochets fermes a fond, l'etrier serait trop court d'autant : le coin rattrape donc le jeu, et serre
+HUG, ARM, HOOK, WEDGE = 0.25, 1.5, 1.6, 0.364  # jeu au micro, epaisseur des bras, prise des crochets, pente de leur dessous (20 degres)
+TIGHT = 0.25  # crochets fermes a fond, l'etrier serait trop court d'autant : le coin rattrape donc le jeu, et serre
 Y_BACK, Y_FRONT = -(MIC_T / 2 - 0.06), MIC_T / 2 + 1.5  # au ras du disque d'acier derriere, levre devant la facade
-FRONT_LIP, FRONT_CUT, BACK_CUT = 1.2, 0.45, 0.3  # levre avant ; pans a 45 degres sur les aretes arrondies du micro
+# levre avant ; pans a 45 degres sur les aretes arrondies du micro. Derriere, le disque d'acier touche le micro : pas de
+# levre possible dans son dos, seulement un bourrelet sur l'arete, qu'on franchit en poussant le micro
+FRONT_LIP, FRONT_CUT, BACK_CUT = 1.2, 0.45, 0.5
+LIP_TOP = -16.0  # la levre avant s'arrete la : plus haut le capuchon tient deja le micro, et les bras doivent plier
+PINCH = 0.2  # quatre nervures serrent les flancs du micro d'autant : il ne glisse ni en avant ni en arriere
+# fenetre des boutons : epaisseur du bras a son bord, rayon du creux qui y mene le doigt, epaisseur des deux longerons autour
+WINDOW, SCOOP, RAIL = 0.8, 7.5, 2.4
 
 # boite
 CAV_X, CAV_Z, CAV_R, DEPTH = 29.4, 28.9, 7.0, MIC_T + 0.8
@@ -141,11 +147,22 @@ def strap():
     arm = [(xb, -9), (xb, -7.6), (xc, -5.6), (xc, root), (xc - HOOK, tip), (xc - HOOK, tip + 0.5), (xc + 0.4, tip + 3.4), (xc + 1.9, tip + 6.0), (xc + 3.7, tip + 6.0),
            (xc + ARM, tip + 2.4), (xc + ARM, -5.4), (xb + ARM, -7.4), (xb + ARM, -9)]
     for s in (1, -1):
-        body = body.union(cq.Workplane("XZ", origin=(0, 5.0, 0)).polyline([(s * x, z) for x, z in arm]).close().extrude(5.0 - Y_BACK))
+        body = body.union(cq.Workplane("XZ", origin=(0, Y_FRONT, 0)).polyline([(s * x, z) for x, z in arm]).close().extrude(Y_FRONT - Y_BACK))
     y0, y1 = -(h - BACK_CUT - HUG), h - FRONT_CUT - HUG  # entre les deux, le micro ; au-dela, pans a 45 degres sur ses aretes
     body = body.cut(trough((-h - 0.1, -BACK_CUT - 0.1), (y0, HUG), (y1, HUG), (y1 + HUG + FRONT_LIP, -FRONT_LIP), (30, -FRONT_LIP)))
-    # fenetre des boutons : on les presse etrier ferme
-    return body.cut(cq.Workplane("XY").box(10, 8, BUTTONS[1] - BUTTONS[0] + 1.6, centered=(False, True, False)).translate((-20, 0, BUTTONS[0] - 0.8)))
+    body = body.cut(cq.Workplane("YZ").polyline([(y1, 0), (30, 0), (30, LIP_TOP - 25), (y1, LIP_TOP)]).close().extrude(xb, both=True))
+    for sx in (1, -1):
+        for y in (-5.2, 5.0):
+            rib = [(xb + 0.3, -8.0), (xb - HUG, -8.6), (xb - HUG - PINCH, -10.5), (xb - HUG - PINCH, -16.0), (xb - HUG, -17.8), (xb + 0.3, -18.4)]
+            body = body.union(cq.Workplane("XZ", origin=(0, y + 0.4, 0)).polyline([(sx * x, z) for x, z in rib]).close().extrude(0.8))
+    # fenetre des boutons, au fond d'un creux : on les presse etrier ferme ; deux longerons rendent au bras sa raideur
+    z0, z1 = BUTTONS[0] - 0.8, BUTTONS[1] + 0.8
+    xo = xb + RAIL
+    rail = cq.Workplane("XZ", origin=(0, Y_FRONT, 0)).polyline([(-xb - 1, z0 - 4.5), (-xb - ARM, z0 - 3.5), (-xo, z0 - 1.5), (-xo, -7.5), (-xb - 1, -7.5)]).close().extrude(Y_FRONT - Y_BACK)
+    upper = cq.Workplane("XZ", origin=(0, Y_FRONT, 0)).polyline([(-xb - 1, -7.6), (-xo, -7.6), (-xc - ARM, -4.6), (-xc - 0.5, -4.6), (-xc - 0.5, -5.8)]).close().extrude(Y_FRONT - Y_BACK)
+    body = body.union(rail).union(upper)
+    dish = cq.Workplane("XY", origin=(0, 0, z0)).center(-(xb + WINDOW + (SCOOP ** 2 - 16) ** 0.5), 0).circle(SCOOP).extrude(z1 - z0)
+    return body.cut(cq.Workplane("XY").box(10, 8, z1 - z0, centered=(False, True, False)).translate((-20, 0, z0))).cut(dish)
 
 
 def shell(floor, height):
@@ -167,6 +184,29 @@ def volume(w):
     return sum(s.Volume() for s in w.solids().vals())
 
 
+def arms(e=3000.0, friction=0.2):
+    """Chaque bras en poutre encastree au fond du berceau, raideur lue sur les vraies sections : effort et contrainte pour
+    l'ouvrir de HOOK, puis traction totale qui le ferait lacher (porte-a-faux du crochet et pente de 20 degres)."""
+    body, out, dz = strap(), {}, 1.0
+    tan = (WEDGE - friction) / (1 + WEDGE * friction)  # poussee vers l'exterieur, par newton de traction
+    for side, name in ((-1, "cote_boutons"), (1, "cote_plein")):
+        half = body.intersect(cq.Workplane("XY").box(20, 60, 80, centered=(False, True, True)).translate((0 if side > 0 else -20, 0, 0)))
+        s_m = s_f = 0.0
+        section = []
+        for k in range(int(BODY_H - PROFILE[4][0] + LEDGE_Z) - 5):
+            z = LEDGE_Z - 0.5 - k * dz
+            cutz = half.intersect(cq.Workplane("XY").box(60, 60, 0.02).translate((0, 0, z)))
+            i_y = cq.Shape.matrixOfInertia(cq.Compound.makeCompound(cutz.solids().vals()))[1][1] / 0.02
+            bb, arm = cutz.val().BoundingBox(), 0.5 + k * dz
+            s_m, s_f = s_m + arm / (e * i_y) * dz, s_f + arm ** 2 / (e * i_y) * dz
+            section.append((arm, i_y, (bb.xmax - bb.xmin) / 2))
+        force = HOOK / s_f
+        grip = HOOK - TIGHT / WEDGE  # prise restante, crochets serres
+        out[name] = {"ouverture_N": round(force, 1), "contrainte_a_l_ouverture_MPa": round(max(force * a * c / i for a, i, c in section)),
+                     "traction_avant_decrochage_N": round(2 * grip / ((HOOK / 2 + ARM / 2) * s_m + tan * s_f))}
+    return out
+
+
 def export():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     m = {}
@@ -179,15 +219,13 @@ def export():
     for n, v in ROOFS.items():
         c = cap(*v)
         assert volume(c.intersect(mic)) < 0.01, n  # le micro entre jusqu'au bout
-        # etrier ferme : il ne touche le micro nulle part, et ses crochets serrent le capuchon de TIGHT mm
-        assert volume(strap().intersect(mic)) < 0.01, n
+        # etrier ferme : il ne touche le micro que par ses nervures, et ses crochets serrent le capuchon de TIGHT mm
+        m["nervures_sur_le_micro_mm3"] = round(volume(strap().intersect(mic)), 2)
+        assert 2 < m["nervures_sur_le_micro_mm3"] < 8, m
         m["serrage_des_crochets_mm3"] = round(volume(strap().intersect(c)), 1)
         assert 1 < m["serrage_des_crochets_mm3"] < 25, m
-    # chaque bras est une poutre encastree au fond : effort pour l'ecarter, et traction qui ferait lacher les crochets
-    width, arm = Y_FRONT - Y_BACK - 1.5, (BODY_H + LEDGE_Z) / 1000
-    ei, open_ = 3.0e9 * width * ARM ** 3 / 12 * 1e-12, HOOK / 1000
-    m["etrier"] = {"ouverture_N_par_bras": round(3 * ei * open_ / arm ** 3, 1), "deformation_pct": round(150 * ARM * HOOK / (arm * 1000) ** 2, 2),
-                   "traction_avant_decrochage_N": round(2 * 2 * ei * (HOOK - 1) / 1000 / arm ** 2 / ((HOOK / 2 + ARM / 2) / 1000))}
+    m["etrier"] = arms()
+    assert min(a["traction_avant_decrochage_N"] for a in m["etrier"].values()) >= 20 and max(a["contrainte_a_l_ouverture_MPa"] for a in m["etrier"].values()) <= 35, m["etrier"]
     hull = cq.Workplane("XY").box(60, 60, LAP + POCKET_H, centered=(True, True, False)).translate((0, 0, -LAP))
     solid = cap(*ROOFS["06"]).union(mic)
     # poche : l'air enferme au-dessus du micro, jeux de la jupe compris (bouchee en bas par le ruban)

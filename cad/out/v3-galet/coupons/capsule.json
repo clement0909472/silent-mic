@@ -5,7 +5,7 @@
    17.35,
    28.58
   ],
-  "g": 4.8
+  "g": 4.9
  },
  "capuchon-10": {
   "mm": [
@@ -13,12 +13,19 @@
    17.35,
    28.58
   ],
-  "g": 4.9
+  "g": 5.0
  },
  "etrier": {
-  "ouverture_N_par_bras": 4.5,
-  "deformation_pct": 0.65,
-  "traction_avant_decrochage_N": 53
+  "cote_boutons": {
+   "ouverture_N": 6.5,
+   "contrainte_a_l_ouverture_MPa": 33,
+   "traction_avant_decrochage_N": 29
+  },
+  "cote_plein": {
+   "ouverture_N": 4.9,
+   "contrainte_a_l_ouverture_MPa": 25,
+   "traction_avant_decrochage_N": 22
+  }
  },
  "boite-dos": {
   "mm": [
@@ -36,7 +43,8 @@
   ],
   "g": 3.3
  },
- "serrage_des_crochets_mm3": 3.9,
+ "nervures_sur_le_micro_mm3": 4.3,
+ "serrage_des_crochets_mm3": 2.4,
  "poche_du_capuchon_cm3": 1.11,
  "poche_de_la_boite_cm3": 1.81,
  "boite_fermee_mm": [

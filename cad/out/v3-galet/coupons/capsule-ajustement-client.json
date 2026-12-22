@@ -1,26 +1,26 @@
 {
  "capuchon-06": {
   "distance_mm": {
-   "capot": 2.12,
-   "coque": 2.1,
-   "col": 2.12,
+   "capot": 1.08,
+   "coque": 1.12,
+   "col": 1.08,
    "disque": 0.06,
    "plaque": 0.36
   },
-  "mousse_du_fond_mm3": 189.4,
+  "mousse_du_fond_mm3": 188.5,
   "manchon_mm3": 0.0,
   "sortie_par_la_bouche_mm3": 0.0,
   "doigts_contre_le_rigide_mm3": 0.0
  },
  "capuchon-10": {
   "distance_mm": {
-   "capot": 2.12,
-   "coque": 2.1,
-   "col": 2.12,
+   "capot": 1.08,
+   "coque": 1.12,
+   "col": 1.08,
    "disque": 0.06,
    "plaque": 0.36
   },
-  "mousse_du_fond_mm3": 189.4,
+  "mousse_du_fond_mm3": 188.5,
   "manchon_mm3": 0.0,
   "sortie_par_la_bouche_mm3": 0.0,
   "doigts_contre_le_rigide_mm3": 0.0
