@@ -117,6 +117,21 @@ Non vérifié : force réelle du néoprène (l'effort pour enfoncer le micro et 
 
 **Essai.** Mêmes phrases que le 21 décembre : chuchoté, voix basse, voix normale, anti-bruit coupé, puis voix normale anti-bruit actif. La différence de niveau du chuchotement avec et sans capuchon, bande par bande, donne l'atténuation réelle ; si elle manque dans les graves seulement, le ruban fuit.
 
+**Prises du 22 décembre avec le capuchon version 1 : aucun effet, mais l'essai ne juge pas le principe.** Quatre prises de 8 s (`bench/sessions/2026-12-22-capuchon/`, non versionné).
+
+| Prise | Crête | Graves (50-400 Hz) moins aigus (800-6400 Hz) | Whisper |
+| --- | --- | --- | --- |
+| Bluetooth, capuchon, voix normale | 0 dBFS | 26 dB | incompréhensible |
+| Bluetooth, capuchon, voix basse | 0 dBFS | 19 dB | presque toute la phrase |
+| USB-C, anti-bruit actif, sans capuchon, voix normale | 0 dBFS | 29 dB | l'essentiel de la phrase |
+| USB-C, anti-bruit actif, capuchon, voix normale | 0 dBFS | 29 dB | rien |
+| Rappel du 21, Bluetooth, voix normale, bonnette | 0 dBFS | 28 dB | incompréhensible |
+| Rappel du 21, à l'air libre | -7 dBFS | 10 dB | tout |
+
+Avec les 28 dB calculés, les crêtes seraient tombées une dizaine de dB sous le plafond (`sim_saturation.py`, excès de 17 dB) ; elles y sont encore, et les graves sont au même niveau à 2 dB près. Le capuchon n'a donc presque rien retiré. Clément l'explique par son mauvais ajustement, et c'est cohérent : une fuite de 0,1 à 0,2 mm suffit à tout annuler. Une autre entrée de son dans le micro donnerait le même résultat, l'essai ne les sépare pas. L'anti-bruit n'enlève pas la saturation ; il nettoie surtout les silences (-61 à -69 dBFS contre -43 à -55 en Bluetooth). Son effet propre n'est pas isolé : les deux prises USB-C l'avaient, aucune ne l'avait coupé.
+
+**Essai suivant, avant d'imprimer le support final : trois couches de ruban d'électricien collées directement sur les dix trous.** Pas de fuite possible sur un ajustement, et le ruban ne fléchit que sur des trous d'environ 1,4 mm : 27 à 67 dB calculés pour trois couches selon le volume intérieur du micro, inconnu (`capsule.py`). Si la voix redevient claire, le principe est prouvé et un simple autocollant peut remplacer le support. Si la saturation reste, le son entre ailleurs que par la grille et le support final ne servirait à rien.
+
 **Boucher les trous au doigt, hors de l'appareil : utile pour une seule question.** Si la voix devient très faible, le son n'entre que par là et le capuchon a un sens. Le doigt ne prédit pas la baisse : la chair est souple et laisse passer une partie des graves (3 à 25 dB de baisse selon sa raideur et le volume derrière les trous, ordre de grandeur), et hors de l'appareil le micro ne sature pas.
 
 **Anti-bruit du DJI.** Il traite le son après le micro : il ne peut pas rendre ce que la saturation a détruit. Une fois la pression baissée, il peut aider ou au contraire prendre une voix faible pour du bruit, d'où la quatrième prise. Commande : le bouton marche (un appui selon la FAQ, deux selon le manuel p. 6), que la FAQ ne décrit qu'avec le récepteur DJI Mic Mini ; aucune source DJI ne dit qu'il marche en Bluetooth direct, et l'essai de Clément du 22 décembre n'a rien montré sur le voyant bleu. Ce voyant bleu ou vert, côté boutons, indique la liaison ; celui de l'anti-bruit est l'autre, au coin haut opposé (jaune = actif). Deux appuis sur le bouton d'appairage font passer du mode Bluetooth (bleu) au mode récepteur (vert) : refaire deux appuis pour revenir. Avec le récepteur mobile USB-C, seul son curseur O, L, H commande.

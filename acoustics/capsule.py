@@ -55,6 +55,14 @@ def attenuation_db(c_m, pocket_cm3):
     return 20 * np.log10(c_m / (c_m + pocket_cm3 * 1e-6 / RHO_C2))
 
 
+def tape_db(t_mm, modulus, layers, inner_mm3, clamped=True, holes=10, radius_mm=0.7):
+    """Adhesif colle sur les trous du micro : il ne flechit que sur chaque trou (disque), devant l'air du micro.
+    shortcut: rayon des trous lu sur le manuel DJI, volume interieur inconnu (5 a 100 mm3), couches sans adherence."""
+    d = layers * modulus * (t_mm / 1000) ** 3 / (12 * (1 - NU ** 2))
+    c = holes * np.pi * (radius_mm / 1000) ** 6 / (192 * d) * (1 if clamped else (7 + NU) / (1 + NU))
+    return attenuation_db(c, inner_mm3 / 1000)
+
+
 def leak_hole_mm(c_m, f=90.0, length_mm=3.0):
     """Diametre du trou (long de length_mm) dont la fuite annule l'attenuation a la frequence f."""
     r = 1 / (2 * np.pi * f * c_m)
@@ -68,6 +76,7 @@ def selfcheck():
     _, wss = plate_compliance(30, 30, 1.0, clamped=False)
     assert abs(wss * d / 0.03 ** 4 - 0.00406) < 1e-4, wss * d / 0.03 ** 4  # plaque carree articulee
     assert abs(attenuation_db(1e-12, 1.42) + 20 * np.log10(11)) < 1e-6  # C_p = 1e-11 : un onzieme
+    assert tape_db(0.13, 1e8, 3, 5) < tape_db(0.13, 1e8, 1, 5) < tape_db(0.13, 1e8, 1, 5, clamped=False) < -15  # plus epais, plus sourd
     print("selfcheck ok")
 
 
@@ -82,6 +91,8 @@ def main():
     for name, compliance, pocket in rows:
         c, cs = compliance(True), compliance(False)
         print("%s | %.0f dB | %.0f dB | trou de %.2f mm" % (name, attenuation_db(c, pocket), attenuation_db(cs, pocket), leak_hole_mm(c)))
+    for n in (1, 3):  # ruban d'electricien, PVC souple suppose a 0.1 GPa
+        print("ruban d'electricien sur les trous, %d couche(s) | %.0f a %.0f dB selon le volume interieur du micro" % (n, tape_db(0.13, 1e8, n, 5, False), tape_db(0.13, 1e8, n, 100)))
 
 
 if __name__ == "__main__":
