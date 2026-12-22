@@ -11,7 +11,8 @@ boite    : le micro entier dans deux coques a ses formes, bord a bord, fermees p
            marche et pas le capuchon, le son entre dans le DJI ailleurs que par ses trous.
 
     cad/guarded.sh -m 6 -t 600 .venv/bin/python cad/capsule_essai.py        # pieces, STL, figure de la doc
-    cad/guarded.sh -m 6 -t 900 .venv/bin/python cad/capsule_essai.py fit    # ajustement dans le corps actuel (v17)
+    cad/guarded.sh -m 6 -t 900 .venv/bin/python cad/capsule_essai.py fit    # ajustement dans le corps actuel (v17),
+                                                                            # ou client avec SILENT_MIC_VARIANT=client devant
 """
 from pathlib import Path
 import json
@@ -146,9 +147,9 @@ def export():
 
 def fit():
     import silent_mic_v3_galet as g
-    assert not g.CLIENT, "controle prevu sur le corps actuel de Clement (v17, variante lumiere)"
     front_env, rear_env = g.build_envelope()
-    front, rear, col = g.build_front(front_env), g.build_rear(rear_env), g.saddle_placed()
+    front, rear = g.build_front(front_env), g.build_rear(rear_env)
+    col = front if g.CLIENT else g.saddle_placed()  # variante client : le col est d'un bloc avec le capot
     disc, mount, foam, liner = g.mic_disc(), g.build_mic_mount(), g.build_foam_disc(rear), g.build_liner()
     rear_np = rear.cut(g.grow(mount, 0.01))
     held = g.union_all([rear_np, front, col])
@@ -171,7 +172,7 @@ def fit():
             r["doigts_contre_le_rigide_mm3"] = max(round(g.vol(hand.translate((0, 0, h)).intersect(held)), 2) for h in (0.0, 5.0, 15.0, 30.0, 60.0))
             assert r["doigts_contre_le_rigide_mm3"] < 0.05 and min(d["disque"], d["plaque"]) > 2.0, (name, r)
         res[name] = r
-    (OUT_DIR / "capsule-ajustement.json").write_text(json.dumps(res, indent=1))
+    (OUT_DIR / f"capsule-ajustement{'-client' if g.CLIENT else ''}.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 
 
