@@ -151,7 +151,7 @@ project temoin-diamant "$tmp/pla.json" "$c/temoin-diamant-capot.stl" "$c/temoin-
 project gabarit-joint "$tmp/pla.json" "$c/gabarit-joint.stl"
 # essais contre la saturation du micro (22 dec. 2026, cad/capsule_essai.py) : capuchon sur le haut du DJI (deux toits) et
 # boite temoin en deux coques. Pleins et sans support ; le toit du capuchon est un pont de 12 mm
-SOLID=1 SUP=off project essai-capuchon "$tmp/pla.json" "$c/capuchon-06.stl" "$c/capuchon-10.stl"
+SOLID=1 SUP=off project essai-capuchon "$tmp/pla.json" "$c/capuchon-06.stl" "$c/capuchon-10.stl" "$c/etrier.stl"
 SOLID=1 SUP=off project essai-boite "$tmp/pla.json" "$c/boite-dos.stl" "$c/boite-face.stl"
 fi
 if [ "$only" = client ]; then

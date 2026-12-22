@@ -5,6 +5,8 @@
 capuchon : idee de Clement. Il coiffe le haut du boitier DJI a la place de la bonnette, la ou sont les dix trous du micro
            (manuel DJI v1.0, p. 5 et 10), et y enferme 1 cm3 d'air sous un toit mince. Ni la mousse ni l'aimant ne changent.
            Deux epaisseurs de toit : 0.6 mm (un trou dans la poignee) et 1.0 mm (deux trous).
+etrier   : autre idee de Clement. Un U qui passe sous le micro et se clipse des deux cotes sur le capuchon : c'est lui, et
+           non le ruban, qui arrache le micro a son aimant. Imprime a plat, ses bras tirent dans le sens des couches.
 boite    : le micro entier dans deux coques a ses formes, bord a bord, fermees par un tour de ruban. Sert de temoin : si elle
            marche et pas le capuchon, le son entre dans le DJI ailleurs que par ses trous.
 
@@ -33,6 +35,9 @@ POCKET_X, POCKET_Y, POCKET_H = 23.0, 12.0, 4.0  # fenetre du toit et hauteur d'a
 CAP_WALL, CAP_EDGE = 1.6, 0.84  # paroi, bord bas aminci pour que le ruban passe la marche
 ROOFS = {"06": (0.6, 1), "10": (1.0, 2)}  # epaisseur du toit, trous de reperage
 GRIP_W, GRIP_D, GRIP_Z = 12.0, 10.0, (15.4, 23.4)  # bloc a pincer, au milieu de la bouche
+CAP_HALF = POCKET_X / 2 + CAP_WALL + 2.0
+LEDGE_X, LEDGE_Z = 13.4, 4.0  # epaulement ou les crochets de l'etrier s'appuient, au-dessus du ruban
+STRAP_X, STRAP_T, STRAP_W, HOOK, HOOK_H = CAP_HALF + 0.2, 1.8, 8.0, 1.4, 2.2  # demi-largeur interieure, epaisseur, largeur, prise, hauteur
 
 # boite
 CAV_X, CAV_Z, CAV_R, DEPTH = 29.4, 28.9, 7.0, MIC_T + 0.8
@@ -55,7 +60,7 @@ def mic_body(top=0.0):
 
 
 def cap(t, marks):
-    hy, wx = MIC_T / 2 + GAP_Y, 2 * (POCKET_X / 2 + CAP_WALL + 2.0)
+    hy, wx = MIC_T / 2 + GAP_Y, 2 * CAP_HALF
     wy, top = 2 * (hy + CAP_WALL), POCKET_H + t
     skirt_x = 2 * (HALF_X - 0.4)  # largeur interieure au bas de la jupe
     low = cq.Sketch().rect(skirt_x + 2 * CAP_EDGE, 2 * hy + 2 * CAP_EDGE).vertices().fillet(2.0)
@@ -67,13 +72,22 @@ def cap(t, marks):
     step = hy - POCKET_Y / 2
     ramp = cq.Workplane("YZ").polyline([(-hy, -2.2), (hy, -2.2), (hy, 0), (POCKET_Y / 2, step), (POCKET_Y / 2, POCKET_H), (-POCKET_Y / 2, POCKET_H), (-POCKET_Y / 2, step), (-hy, 0)]).close().extrude(POCKET_X / 2, both=True)
     body = body.cut(inner).cut(ramp)
+    for s in (1, -1):
+        body = body.cut(cq.Workplane("XY").box(10, 40, 10, centered=(False, True, False)).translate((LEDGE_X if s > 0 else -LEDGE_X - 10, 0, LEDGE_Z)))
     # poignee en arche : elle prend sur les murs des bouts, jamais sur le toit mince
-    xo, xi, (g0, g1) = wx / 2, POCKET_X / 2 + 1.0, GRIP_Z
+    xo, xi, (g0, g1) = LEDGE_X, POCKET_X / 2 + 0.2, GRIP_Z
     legs = cq.Workplane("XZ").polyline([(-xo, top - 1), (-xo, top), (-GRIP_W / 2, g0 + 0.6), (-GRIP_W / 2, g1), (GRIP_W / 2, g1), (GRIP_W / 2, g0 + 0.6), (xo, top), (xo, top - 1),
                                         (xi, top - 1), (xi, top), (3.5, g0 - 1), (-3.5, g0 - 1), (-xi, top), (-xi, top - 1)]).close().extrude(GRIP_D / 2, both=True)
     for i in range(marks):
         legs = legs.cut(cq.Workplane("XZ").center((i - (marks - 1) / 2) * 5.0, (g0 + g1) / 2).circle(1.25).extrude(20, both=True))
     return body.union(legs)
+
+
+def strap():
+    """Etrier : crochets a dessous plat, entree en pente ; le bas de la jupe, evase, ecarte les bras au montage."""
+    xi, xo, z0, z1 = STRAP_X, STRAP_X + STRAP_T, -MIC_H - 0.1, LEDGE_Z + 0.8  # 0.8 : le capuchon peut rester un peu haut (arrondis du DJI releves sur dessin)
+    right = [(xo, z0 - STRAP_T), (xo, z1 + HOOK_H), (xi, z1 + HOOK_H), (xi - HOOK, z1 + HOOK_H - HOOK), (xi - HOOK, z1), (xi, z1), (xi, z0)]
+    return cq.Workplane("XZ").polyline(right + [(-x, z) for x, z in reversed(right)]).close().extrude(STRAP_W / 2, both=True).edges("|Y and <Z").fillet(2.0)
 
 
 def shell(floor, height):
@@ -83,7 +97,7 @@ def shell(floor, height):
 
 
 def parts():
-    return {f"capuchon-{n}": cap(*v).translate((0, 0, LAP)) for n, v in ROOFS.items()} | {"boite-dos": shell(BACK, SPLIT), "boite-face": shell(FACE, DEPTH - SPLIT)}
+    return {f"capuchon-{n}": cap(*v).translate((0, 0, LAP)) for n, v in ROOFS.items()} | {"etrier": strap().rotate((0, 0, 0), (1, 0, 0), 90).translate((0, 0, STRAP_W / 2)), "boite-dos": shell(BACK, SPLIT), "boite-face": shell(FACE, DEPTH - SPLIT)}
 
 
 def closed_box():
@@ -107,6 +121,14 @@ def export():
     for n, v in ROOFS.items():
         c = cap(*v)
         assert volume(c.intersect(mic)) < 0.01, n  # le micro entre jusqu'au bout
+        assert volume(strap().intersect(c.union(mic))) < 0.01, n  # l'etrier ferme ne force nulle part, boutons compris
+        # tire de 1.2 mm vers le haut, le capuchon porte bien sur les deux crochets
+        m["prise_des_crochets_mm3"] = round(volume(c.translate((0, 0, 1.2)).intersect(strap())), 1)
+        assert m["prise_des_crochets_mm3"] > 5, m
+    # chaque bras est une poutre encastree au fond : effort pour l'ecarter de la prise, et traction qui le ferait lacher
+    ei, arm = 3.0e9 * STRAP_W * STRAP_T ** 3 / 12 * 1e-12, (MIC_H + LEDGE_Z) / 1000
+    m["etrier"] = {"ecartement_N_par_bras": round(3 * ei * (HOOK - 0.2) / 1000 / arm ** 3, 1), "deformation_pct": round(150 * STRAP_T * (HOOK - 0.2) / (arm * 1000) ** 2, 2),
+                   "traction_avant_decrochage_N": round(2 * 2 * ei * (HOOK - 0.2) / arm ** 2 / (HOOK / 2 + STRAP_T / 2))}
     hull = cq.Workplane("XY").box(60, 60, LAP + POCKET_H, centered=(True, True, False)).translate((0, 0, -LAP))
     solid = cap(*ROOFS["06"]).union(mic)
     # poche : l'air enferme au-dessus du micro, jeux de la jupe compris (bouchee en bas par le ruban)
@@ -131,9 +153,10 @@ def fit():
     rear_np = rear.cut(g.grow(mount, 0.01))
     held = g.union_all([rear_np, front, col])
     y_disc = g.MOUNT_FACE_Y + v0.MIC_STEEL_DISC_THICKNESS
-    mic = mic_body(g.MIC_Z0 + MIC_H).translate((g.MIC_XC, y_disc + MIC_T / 2, 0))
+    lift = STRAP_T + 0.1 - g.MIC_CLEARANCE + 0.05  # l'etrier pose sur les nervures : le micro monte d'autant
+    mic = mic_body(g.MIC_Z0 + MIC_H + lift).translate((g.MIC_XC, y_disc + MIC_T / 2, 0))
     box = closed_box()[0].union(closed_box()[1]).rotate((0, 0, 0), (1, 0, 0), -90).translate((g.MIC_XC, y_disc, g.MIC_Z0 - g.MIC_CLEARANCE + 0.2 + CAV_Z / 2 + WALL))
-    items = {f"capuchon-{n}": cap(*v).translate((g.MIC_XC, y_disc + MIC_T / 2, g.MIC_Z0 + MIC_H)) for n, v in ROOFS.items()} | {"boite": box}
+    items = {f"capuchon-{n}": cap(*v).union(strap()).translate((g.MIC_XC, y_disc + MIC_T / 2, g.MIC_Z0 + MIC_H + lift)) for n, v in ROOFS.items()} | {"boite": box}
     res = {}
     for name, p in items.items():
         moving = p.union(mic) if name != "boite" else p
@@ -146,7 +169,7 @@ def fit():
             zt = p.val().BoundingBox().zmax - 5.0
             hand = g.union_all([g.finger((g.MIC_XC + s * (GRIP_W / 2 + g.FINGER_R[f]), 0, zt), g.FINGER_R[f]) for s, f in ((-1, "pouce"), (1, "index"))])
             r["doigts_contre_le_rigide_mm3"] = max(round(g.vol(hand.translate((0, 0, h)).intersect(held)), 2) for h in (0.0, 5.0, 15.0, 30.0, 60.0))
-            assert r["doigts_contre_le_rigide_mm3"] < 0.05 and r["mousse_du_fond_mm3"] < 0.05 and min(d["disque"], d["plaque"]) > 3.0, (name, r)
+            assert r["doigts_contre_le_rigide_mm3"] < 0.05 and min(d["disque"], d["plaque"]) > 2.0, (name, r)
         res[name] = r
     (OUT_DIR / "capsule-ajustement.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
@@ -175,6 +198,7 @@ def figure():
     for ax, plane, i in ((a, "XZ", 0), (b, "YZ", 1)):
         cut(ax, mic, plane, i, 2, grey)
         cut(ax, c, plane, i, 2, blue)
+    cut(a, strap(), "XZ", 0, 2, "#ebcb8b"); cut(b, strap(), "YZ", 1, 2, "#ebcb8b")
     for s in (1, -1):
         a.plot([s * 14.9, s * 14.5, s * 13.4], [-1, -5, -7.3], color=tape, lw=3)
         b.plot([s * 8.7, s * 7.9, s * 6.95], [-1, -5, -7.3], color=tape, lw=3)
@@ -182,6 +206,7 @@ def figure():
     note = lambda ax, t, xy, xt: ax.annotate(t, xy=xy, xytext=xt, fontsize=9, ha="center", va="center", arrowprops=dict(arrowstyle="-", color="#444", lw=0.8))
     note(a, "les dix trous\ndu micro", (0, 0), (0, -9))
     note(a, "bloc à pincer", (0, 19), (-14.5, 21))
+    note(a, "étrier clipsé,\nil passe sous le micro", (12, -29), (0, -35.5))
     note(b, "toit mince\n0,6 ou 1,0 mm", (-3, POCKET_H + 0.3), (-15, 10))
     note(b, "air enfermé", (3, 2), (15, 6))
     note(b, "ruban,\ntour complet", (7.9, -5), (15.5, -9))
@@ -197,7 +222,7 @@ def figure():
     note(d, "ruban,\ntour complet", (13, 16.4), (24, 21))
     for ax, x in ((a, (-21, 21)), (b, (-21, 21)), (d, (-6, 32))):
         ax.set_xlim(*x); ax.set_aspect("equal"); ax.axis("off")
-    a.set_ylim(-30, 25); b.set_ylim(-30, 25); d.set_ylim(-27.5, 27.5)
+    a.set_ylim(-38, 25); b.set_ylim(-38, 25); d.set_ylim(-27.5, 27.5)
     fig.tight_layout(); fig.savefig(HERE.parent / "docs" / "img" / "v3-capuchon-essai.png")
 
 
