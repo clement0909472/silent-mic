@@ -10,18 +10,18 @@
  "capsule-couvercle-10": {
   "mm": [
    34.2,
-   46.2,
-   9.82
+   52.2,
+   14.0
   ],
-  "cm3": 3.48
+  "cm3": 4.75
  },
  "capsule-couvercle-14": {
   "mm": [
    34.2,
-   46.2,
-   10.22
+   52.2,
+   14.0
   ],
-  "cm3": 3.93
+  "cm3": 5.2
  },
  "poche_air_cm3_micro_en_boite_droite": 1.94,
  "recoupement_ferme_mm3": 0.0,

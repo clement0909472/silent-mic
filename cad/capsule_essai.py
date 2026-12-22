@@ -33,7 +33,10 @@ DEPTH = MIC_T + 0.3 + 1.0  # profondeur de la cavite : micro, jeu, lame d'air de
 SPLIT = 6.0  # part de la cavite dans le dos ; le reste dans le couvercle
 R_OUT, R_CAV = 4.0, 1.6
 LIDS = {"10": (1.0, 1), "14": (1.4, 2)}  # nom : epaisseur de la paroi mince, nombre de trous de la patte
-TAB_W, TAB_L, TAB_T = 12.0, 12.0, 2.4  # patte de prehension, dans le plan de la paroi mince
+# patte de prehension en L : une semelle dans le plan de la paroi mince, puis un bloc a pincer qui revient vers l'arriere.
+# Le bloc est au milieu de la bouche : dans le plan de la paroi mince, les doigts butaient contre le capot (22 dec. 2026).
+TAB_W, TAB_L, TAB_T = 12.0, 18.0, 2.4
+GRIP_GAP, GRIP_D = 10.0, 14.0  # passage du ruban sous le bloc, profondeur du bloc
 # biseau des deux aretes avant verticales (largeur sur la face, profondeur) : sans lui, les coins avant touchaient de
 # 0.6 mm les deux bossages de vis du joint situes devant le micro (centre 21.1 ; 12.4, rayon 5), coque comme capot
 BEVEL = (2.0, 3.5)
@@ -43,13 +46,16 @@ def rrect(w, h, r, z0, z1):
     return cq.Workplane("XY", origin=(0, 0, z0)).rect(w, h).extrude(z1 - z0).edges("|Z").fillet(r)
 
 
-def tab(z0, marks, side=1):
+def tab(marks):
+    """Patte dans le repere du couvercle a plat (paroi mince en z = 0) : tout part du plateau, sans support."""
     y0, y1 = OUT / 2 - 1.0, OUT / 2 + TAB_L
-    t = cq.Workplane("XY", origin=(0, (y0 + y1) / 2, z0)).rect(TAB_W, y1 - y0).extrude(TAB_T).edges("|Z and >Y").fillet(3.0)
+    t = cq.Workplane("XY", origin=(0, (y0 + y1) / 2, 0)).rect(TAB_W, y1 - y0).extrude(TAB_T)
+    yg = OUT / 2 + GRIP_GAP
+    t = t.union(cq.Workplane("XY", origin=(0, (yg + y1) / 2, 0)).rect(TAB_W, y1 - yg).extrude(GRIP_D)).edges("|Z and >Y").fillet(2.0)
     for i in range(marks):
         x = (i - (marks - 1) / 2) * 5.0
-        t = t.cut(cq.Workplane("XY", origin=(x, y1 - 4.5, z0 - 1)).circle(1.3).extrude(TAB_T + 2))
-    return t if side == 1 else t.mirror("XZ")
+        t = t.cut(cq.Workplane("XY", origin=(x, OUT / 2 + GRIP_GAP / 2, -1)).circle(1.3).extrude(TAB_T + 2))
+    return t
 
 
 def bevel(body, z_front, toward):
@@ -72,14 +78,14 @@ def lid(t, marks):
     lap = CAV + 2 * (LAP_IN + LAP_GAP)
     body = rrect(OUT, OUT, R_OUT, 0, h).cut(rrect(CAV, CAV, R_CAV, t, h + 1))
     body = body.cut(rrect(lap, lap, R_CAV + LAP_IN + LAP_GAP, h - LAP_H - 0.15, h + 1))  # le joint exterieur ferme en premier
-    return bevel(body, 0, 1).union(tab(0, marks))
+    return bevel(body, 0, 1).union(tab(marks))
 
 
 def assembled(t, marks=0):
     """Capsule fermee, en place dans le corps : dos contre le disque d'acier, pose sur les nervures du fond."""
     import silent_mic_v3_galet as g
     depth = BACK + DEPTH + t
-    blk = bevel(rrect(OUT, OUT, R_OUT, 0, depth), depth, -1).union(tab(depth - TAB_T, marks, side=-1))
+    blk = bevel(rrect(OUT, OUT, R_OUT, 0, depth), depth, -1).union(tab(marks).rotate((0, 0, 0), (1, 0, 0), 180).translate((0, 0, depth)))
     y_back = g.MOUNT_FACE_Y + v0.MIC_STEEL_DISC_THICKNESS
     z0 = g.MIC_Z0 - g.MIC_CLEARANCE + 0.2
     return blk.rotate((0, 0, 0), (1, 0, 0), -90).translate((g.MIC_XC, y_back, z0 + OUT / 2))
@@ -131,7 +137,13 @@ def fit():
              "recoupe_mm3": {"corps_rigide": round(g.vol(cap.intersect(held)), 2), "mousse_du_fond": round(g.vol(cap.intersect(g.build_foam_disc(rear))), 1),
                              "manchon_de_mousse": round(g.vol(cap.intersect(g.build_liner())), 1)},
              "sortie_par_la_bouche_mm3": {d: round(g.vol(cap.translate((0, 0, d)).intersect(held)), 2) for d in (1.0, 2.0, 4.0, 8.0, 14.0, 22.0, 32.0, 45.0, 60.0)}}
+        # pouce et index d'adulte (g.finger) sur les flancs du bloc, 5 mm sous son sommet, puis sortie tenue par eux
+        yc, zt = round(bb.ymax - GRIP_D / 2 - 3.0, 2), bb.zmax - 5.0
+        hand = g.union_all([g.finger((s * (TAB_W / 2 + g.FINGER_R[f]), yc, zt), g.FINGER_R[f]) for s, f in ((-1, "pouce"), (1, "index"))])
+        r["doigts"] = {"y_mm": yc, "contre_le_corps_de_la_capsule_mm3": round(g.vol(hand.intersect(cap)), 2), "manchon_de_mousse_mm3": round(g.vol(hand.intersect(g.build_liner())), 1),
+                       "contre_le_rigide_pendant_la_sortie_mm3": {d: round(g.vol(hand.translate((0, 0, d)).intersect(held)), 2) for d in (0.0, 5.0, 15.0, 30.0, 60.0)}}
         res[name] = r
+        assert max(r["doigts"]["contre_le_rigide_pendant_la_sortie_mm3"].values()) < 0.05 and r["doigts"]["contre_le_corps_de_la_capsule_mm3"] < 0.05, r
         assert r["recoupe_mm3"]["corps_rigide"] < 0.05 and max(r["sortie_par_la_bouche_mm3"].values()) < 0.05, r
         assert min(r["distance_mm"]["capot"], r["distance_mm"]["coque_au_dessus_des_nervures"]) >= 1.0 and r["distance_mm"]["plaque"] > 0.25, r
     (OUT_DIR / "capsule-ajustement.json").write_text(json.dumps(res, indent=1))
@@ -162,7 +174,7 @@ def figure():
     for y0, yout in ((0, 0), (OUT - WALL, OUT - WALL + LAP_IN + LAP_GAP)):
         R(BACK + SPLIT + LAP_H + 0.15, y0, D - (BACK + SPLIT + LAP_H + 0.15), WALL, lidc)
         R(BACK + SPLIT, yout, LAP_H + 0.15, WALL - LAP_IN - LAP_GAP, lidc)
-    R(D + t - TAB_T, OUT, TAB_T, TAB_L, lidc)
+    R(D + t - TAB_T, OUT, TAB_T, TAB_L, lidc); R(D + t - GRIP_D, OUT + GRIP_GAP, GRIP_D, TAB_L - GRIP_GAP, lidc)
     # ruban
     for y in (-0.45, OUT + 0.15):
         R(2.6, y, 12.0, 0.3, "#d08770")
@@ -171,14 +183,14 @@ def figure():
     note("paroi mince, 1,0 ou 1,4 mm :\nseul chemin du son,\nelle ne laisse passer\nqu'une fraction de la pression", (D + t / 2, 20), (21.5, 20))
     note("lame d'air 1,3 mm\n(poche de 2,4 cm³ en tout)", (D - 0.65, 9), (21.5, 9))
     note("ruban adhésif\nsur le joint, un tour", (9, OUT + 0.3), (21.5, 33.5))
-    note("patte pour sortir la capsule\n(1 trou : 1,0 mm, 2 trous : 1,4 mm)", (D + t, OUT + 8), (21.5, 42))
+    note("bloc à pincer entre deux doigts\npour sortir la capsule\n(1 trou : 1,0 mm, 2 trous : 1,4 mm)", (D + t, OUT + 14), (21.5, 46))
     note("fond 0,6 mm :\nl'aimant tient\nà travers", (0.3, 27), (-17.5, 27), ha="left")
     note("disque d'acier\net plaque du micro\n(inchangés)", (-0.15, 12), (-17.5, 12), ha="left")
     note("joint à mi-bois,\naffleurant dehors", (BACK + SPLIT, 1.0), (-17.5, -5.5), ha="left")
     ax.text(8.3, -6.3, "dos", color=dark, fontsize=11, ha="center", weight="bold"); ax.text(D - 1, -6.3, "couvercle", color=lidc, fontsize=11, ha="center", weight="bold")
     ax.annotate("", xy=(D + t + 0.2, 26.5), xytext=(D + t + 4.5, 26.5), arrowprops=dict(arrowstyle="->", color="#bf616a", lw=2))
     ax.text(D + t + 5, 26.5, "voix", color="#bf616a", fontsize=11, va="center")
-    ax.set_xlim(-18, 40); ax.set_ylim(-8, 48); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_xlim(-18, 40); ax.set_ylim(-8, 54); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title("Capsule d'essai autour du micro : coupe par le milieu (34 × 34 × 17 mm)", fontsize=12)
     fig.tight_layout(); fig.savefig(HERE.parent / "docs" / "img" / "v3-capsule-essai.png")
 
