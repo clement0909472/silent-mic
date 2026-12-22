@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: CERN-OHL-S-2.0
 # Copyright 2026 Clement Barberousse
-"""Capsule d'essai autour du micro : attenuation attendue d'une paroi mince devant une petite poche d'air.
+"""Capuchon et boite d'essai du micro : attenuation attendue d'une paroi mince devant une petite poche d'air.
 
-    python acoustics/capsule.py            # tableau des couvercles
+    python acoustics/capsule.py            # tableau des pieces
     python acoustics/capsule.py --selfcheck
 
 La paroi (plaque encastree) cede un volume C_m par pascal, la poche d'air C_p = V / (rho c2). Sous la resonance de
@@ -23,8 +23,6 @@ from scipy.sparse.linalg import spsolve
 RHO_C2 = 1.42e5  # Pa, air a 20 degres
 E_PLA, NU, RHO_PLA = 3.0e9, 0.36, 1320.0  # module suppose (PLA mat charge), densite du filament de Clement
 MU = 1.81e-5
-WINDOW = (29.4, 29.4)  # mm, fenetre = fond de la cavite (micro 28.58 x 28.04 + jeux)
-POCKET_CM3 = 2.4  # air autour du micro dans la capsule (jeu de face 1.3 mm, jeux de cote, coins)
 
 
 def plate_compliance(a_mm, b_mm, t_mm, clamped=True, n=60):
@@ -53,7 +51,7 @@ def resonance_hz(a_mm, t_mm):
     return 35.99 / (2 * np.pi * (a_mm / 1000) ** 2) * np.sqrt(d / (RHO_PLA * t_mm / 1000))
 
 
-def attenuation_db(c_m, pocket_cm3=POCKET_CM3):
+def attenuation_db(c_m, pocket_cm3):
     return 20 * np.log10(c_m / (c_m + pocket_cm3 * 1e-6 / RHO_C2))
 
 
@@ -74,15 +72,13 @@ def selfcheck():
 
 
 def main():
-    print("couvercle | attenuation, bords encastres | bords articules | resonance | fuite qui annule tout a 90 Hz")
-    for t in (0.6, 0.8, 1.0, 1.2, 1.4):
-        c, _ = plate_compliance(*WINDOW, t)
-        cs, _ = plate_compliance(*WINDOW, t, clamped=False)
-        print("  %.1f mm  |  %5.1f dB  |  %5.1f dB  |  %4.0f Hz  |  trou de %.2f mm" % (
-            t, attenuation_db(c), attenuation_db(cs), resonance_hz(WINDOW[0], t), leak_hole_mm(c)))
-    c, _ = plate_compliance(*WINDOW, 1.2)
-    print("poche de %.1f a %.1f cm3 (forme reelle du micro) : %+.1f a %+.1f dB sur le couvercle de 1.2 mm" % (
-        POCKET_CM3 - 0.5, POCKET_CM3 + 0.5, attenuation_db(c, POCKET_CM3 - 0.5) - attenuation_db(c), attenuation_db(c, POCKET_CM3 + 0.5) - attenuation_db(c)))
+    """Pieces de cad/capsule_essai.py : la baisse reelle est entre les deux colonnes."""
+    boxed = lambda clamped: sum(plate_compliance(29.4, 28.9, t, clamped)[0] for t in (1.4, 1.6))  # face et dos
+    rows = [("capuchon, toit de %.1f mm" % t, lambda k, t=t: plate_compliance(23, 12, t, k)[0], 1.3) for t in (0.6, 1.0)] + [("boite, face et dos", boxed, 1.84)]
+    print("piece | bords encastres | bords articules | fuite qui annule tout a 90 Hz")
+    for name, compliance, pocket in rows:
+        c, cs = compliance(True), compliance(False)
+        print("%s | %.0f dB | %.0f dB | trou de %.2f mm" % (name, attenuation_db(c, pocket), attenuation_db(cs, pocket), leak_hole_mm(c)))
 
 
 if __name__ == "__main__":

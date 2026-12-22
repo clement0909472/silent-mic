@@ -149,9 +149,10 @@ project lumiere-pla-basic "$tmp/pla-basic.json" "$c/light-walls.stl"
 project temoin-diamant "$tmp/pla.json" "$c/temoin-diamant-capot.stl" "$c/temoin-diamant-col.stl"
 # gabarit de decoupe du joint capot/coque (26 nov. 2026) : anneau d'une piece suivi au cutter (cad/gabarit_joint.py)
 project gabarit-joint "$tmp/pla.json" "$c/gabarit-joint.stl"
-# capsule d'essai autour du micro (21 dec. 2026, cad/capsule_essai.py) : un dos et deux couvercles a paroi mince
-# (1.0 et 1.4 mm), a plat, pleins : la paroi mince doit etre etanche
-SOLID=1 SUP=off project capsule-essai "$tmp/pla.json" "$c/capsule-dos.stl" "$c/capsule-couvercle-10.stl" "$c/capsule-couvercle-14.stl"
+# essais contre la saturation du micro (22 dec. 2026, cad/capsule_essai.py) : capuchon sur le haut du DJI (deux toits) et
+# boite temoin en deux coques. Pleins et sans support ; le toit du capuchon est un pont de 12 mm
+SOLID=1 SUP=off project essai-capuchon "$tmp/pla.json" "$c/capuchon-06.stl" "$c/capuchon-10.stl"
+SOLID=1 SUP=off project essai-boite "$tmp/pla.json" "$c/boite-dos.stl" "$c/boite-face.stl"
 fi
 if [ "$only" = client ]; then
   # variante client (21 dec. 2026) : bloc avant d'une piece, coque arriere fermee a deux tours. Pleine comme le corps,

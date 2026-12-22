@@ -55,7 +55,7 @@ Faits mesurés : dans l'appareil, la bande 50-200 Hz dépasse la bande 3,2-6,4 k
 
 Non établi : le maillon qui sature (capsule, limiteur du DJI ou codec Bluetooth privé de bits dans les aigus). Une prise par le récepteur USB-C, gain au minimum, tranche. Conséquence de conception : les graves doivent être retirés avant le micro, pas après. La direction de la sortie de l'évent n'y change rien (à 90 Hz la pression est la même partout dans la chambre) ; laisser sortir les graves soulagerait le micro mais les rendrait audibles dehors. Pistes : usage à voix basse (à mesurer), chaîne propre et filtre, atténuateur acoustique devant le micro (poche fermée derrière une paroi mince : environ 20 dB pour 20 mm de diamètre, 0,4 mm de PLA et 1 cm³ de poche, ordre de grandeur non prototypé).
 
-### Capsule d'essai autour du micro (21 décembre 2026)
+### Baisser la pression devant le micro : capuchon et boîte d'essai (21 et 22 décembre 2026)
 
 Décision de Clément : une solution matérielle d'abord, qui marche aussi en Bluetooth direct (pas de récepteur imposé). Son doute : l'enfermement créerait une réverbération, qu'une paroi devant le micro ne retirerait pas. Deux contrôles sur ses prises (`bench/sim_saturation.py`, autocontrôle `--selfcheck`).
 
@@ -71,35 +71,35 @@ Décision de Clément : une solution matérielle d'abord, qui marche aussi en Bl
 | Crêtes 35 dB trop hautes | rien : comme la vraie prise à voix forte |
 | 29 dB trop hautes, atténuateur de 10 ou 15 dB devant le micro | des erreurs restent |
 | 29 dB trop hautes, atténuateur de 20 ou 30 dB devant le micro | tout, sans aucun filtre logiciel |
-| Les deux couvercles de la capsule, résonance comprise (22 dB à 3,1 kHz, 30 dB à 4,3 kHz) | tout (une faute sur le plus mince, à 29 dB) |
+| Deux parois avec leur résonance (22 dB à 3,1 kHz, 30 dB à 4,3 kHz) | tout (une faute sur le plus mince, à 29 dB) |
 
 La surpression et le plafond suffisent donc à reproduire la panne, niveau par niveau. Le chuchotement, compris dans la même chambre avec les mêmes parois, le disait déjà : un écho ne dépend pas de la force de la voix, une saturation si. Limites de ce rejeu : plafond modélisé par un écrêtage dur, gain du micro supposé fixe, surcharge réelle encadrée (25 à 35 dB) et non mesurée.
 
-**Principe de l'atténuateur.** Le micro entier est enfermé dans une petite boîte étanche. Sa face avant, mince, est le seul chemin du son : elle cède un volume C_m par pascal, la poche d'air autour du micro C_p = V / (ρc²), et la pression dans la poche vaut celle de la chambre multipliée par C_m / (C_m + C_p), à toute fréquence sous la résonance de la paroi (`acoustics/capsule.py`, différences finies vérifiées sur les plaques carrées de Timoshenko). Paroi de 29,4 × 29,4 mm, poche de 2,4 cm³ :
+**Principe de l'atténuateur.** Une paroi mince enferme un peu d'air devant le micro. Elle cède un volume C_m par pascal, la poche d'air C_p = V / (ρc²), et la pression dans la poche vaut celle de la chambre multipliée par C_m / (C_m + C_p), à toute fréquence sous la résonance de la paroi (`acoustics/capsule.py`, différences finies vérifiées sur les plaques carrées de Timoshenko). Une fuite laisse repasser les graves, ceux qu'on veut retirer : le joint se ferme au ruban, sur tout le tour.
 
-| Paroi | Bords encastrés | Bords articulés | Résonance | Fuite qui annule tout à 90 Hz |
-|---|---|---|---|---|
-| 0,6 mm | 14 dB | 6 dB | 1,9 kHz | trou de 0,27 mm |
-| 0,8 mm | 21 dB | 10 dB | 2,5 kHz | 0,22 mm |
-| **1,0 mm** | 26 dB | 15 dB | 3,1 kHz | 0,18 mm |
-| 1,2 mm | 31 dB | 19 dB | 3,7 kHz | 0,16 mm |
-| **1,4 mm** | 35 dB | 22 dB | 4,3 kHz | 0,14 mm |
+**Capuchon : idée de Clément (22 décembre).** Le manuel DJI (v1.0, p. 5 et 10) ne montre qu'une entrée de son : dix trous sur 8 mm environ, au milieu de la tranche du haut, entre les deux trous où se clipse la bonnette ; en bas, seulement les contacts de charge. Le capuchon coiffe donc le haut du boîtier à la place de la bonnette et y enferme 1,3 cm³ d'air sous un toit mince de 23 × 12 mm. La boîte autour du micro entier ne sert plus que de témoin.
 
-Les bords réels sont entre les deux (paroi de 2,4 mm, monobloc avec la face mince) : compter environ 22 dB pour 1,0 mm et 30 dB pour 1,4 mm, à recaler sur la première prise. Deux points durs : la résonance, qui limite les aigus au-dessus d'elle, et l'étanchéité. Une fuite entre la chambre et la poche laisse repasser les graves, ceux qu'on veut retirer : le joint doit être fermé à mieux qu'un trou de 0,15 mm, d'où le ruban adhésif, qu'aucun joint mousse ne remplace ici.
+| Pièce | Bords encastrés | Bords articulés | Fuite qui annule tout à 90 Hz |
+|---|---|---|---|
+| **Capuchon, toit de 0,6 mm** (un trou dans la poignée) | 41 dB | 28 dB | trou de 0,10 mm |
+| Capuchon, toit de 1,0 mm (deux trous) | 55 dB | 41 dB | 0,07 mm |
+| Boîte, face de 1,4 mm et dos de 1,6 mm | 28 dB | 17 dB | 0,16 mm |
 
-![Coupe de la capsule d'essai](img/v3-capsule-essai.png)
+La baisse réelle est entre les deux colonnes ; il en faut 20 à 30. Le petit toit résonne plus haut que la grande face (3,1 à 6,9 kHz contre 2,2 à 4,3 kHz), il colore donc moins la voix. En échange, sa poche est plus petite et supporte moins de fuite.
 
-**Pièce** (`cad/capsule_essai.py`, plateau `cad/out/v3-galet/print/capsule-essai.3mf` : 37 min, 17 g, sans support, plein). Un dos, dont le fond de 0,6 mm laisse l'aimant du micro tenir l'ensemble sur le disque d'acier, et deux couvercles dont le fond est la paroi mince : 1,0 mm (un trou dans la semelle de la patte) et 1,4 mm (deux trous). Joint à mi-bois, affleurant dehors, fermé par un tour de ruban adhésif lisse. Fermée : 34,2 × 34,2 × 16,4 ou 16,8 mm. Pas de bonnette : aucun souffle n'atteint le micro. Contrôles (`fit`) dans le corps v17 : 1,4 mm au moins du capot et de la coque (les deux arêtes avant verticales sont biseautées, sans quoi elles touchaient de 0,6 mm les bossages de vis situés devant le micro), sortie droite par la bouche sans rien rencontrer. La patte se finit par un bloc de 12 × 8 × 14 mm au milieu de la bouche, à 30 mm sous la crête du col (la bonnette : 33,5) : pouce et index d'adulte simulés le pincent par ses flancs et sortent la capsule sans toucher aucune pièce rigide. La première patte (21 décembre), plate et dans le plan de la face mince, était trop en avant : les doigts butaient contre le capot. Corrigée le 22 décembre, avant toute impression. L'entaille des deux mousses du fond (30,6 mm de large, jusqu'à 7,3 mm devant le centre) est trop juste de 2 mm par côté et de 3 mm vers l'avant : à recouper aux ciseaux.
+![Capuchon et boîte d'essai](img/v3-capuchon-essai.png)
 
-**Montage.** Micro allumé et relié, sans bonnette, dans le dos, face aimantée contre le fond. Couvercle à deux trous dessus, patte du côté du haut du micro. Un tour de ruban de 12 à 15 mm centré sur le joint, lissé à l'ongle, sans pli, fin recouvrant le début de 15 mm ; ne pas couvrir le centre de la face mince. Capsule posée contre le disque, par la bouche, patte vers soi.
+**Pièces** (`cad/capsule_essai.py`, pleines, sans support). `print/essai-capuchon.3mf` : les deux capuchons, 31 min, 10 g. `print/essai-boite.3mf` : la boîte en deux coques bord à bord, 18 min, 7 g, à n'imprimer que si le capuchon ne suffit pas. Contrôles dans le corps v17 (`fit`) : le capuchon passe à 3 mm du corps, à 4,5 mm du disque et de la plaque, ne touche aucune mousse ; pouce et index d'adulte simulés le prennent par son bloc et sortent le micro sans rien toucher. L'aimant et l'entaille des mousses ne changent pas. La boîte comprime la mousse du fond (1,4 cm³), sans découpe. Toit imprimé en pont de 12 mm : couverture relue dans le G-code, 96 % sur la couche de pont puis 100 % sur chacune des suivantes.
 
-**Essai.** Mêmes prises que le 21 décembre (chuchoté, voix basse, voix normale), d'abord avec le couvercle de 1,4 mm, puis celui de 1,0 mm. La différence de niveau du chuchotement avec et sans capsule, bande par bande, donne l'atténuation réelle ; si elle manque dans les graves seulement, le ruban fuit.
+**Montage du capuchon.** Régler l'anti-bruit d'abord, le voyant sera caché. Enfoncer le capuchon jusqu'à la butée ; s'il force dans l'épaisseur, retirer la façade aimantée du micro. Une bande de ruban en U part d'un flanc du capuchon, passe sous le micro et remonte sur l'autre flanc : c'est elle qui sort le micro, l'aimant le retient. Puis un tour complet de ruban de 12 mm sur le bas du capuchon et le boîtier, sans pli, arrêté juste avant les boutons. Pas de bonnette. Contrôle d'étanchéité avant montage : le capuchon posé sur la paume et aspiré doit coller à la peau.
 
-Non vérifié : la tenue de l'aimant à travers 0,6 mm de PLA (le micro est aussi 1,6 mm plus haut sur le disque), la raideur réelle de la paroi imprimée, la place réelle de la capsule du micro derrière son boîtier, le seuil de saturation du DJI. Cette capsule est une éprouvette, pas la forme du produit : si le principe est confirmé, la poche s'intègre à la coque arrière, avec un vrai joint.
+**Essai.** Mêmes phrases que le 21 décembre : chuchoté, voix basse, voix normale, anti-bruit coupé, puis voix normale anti-bruit actif. La différence de niveau du chuchotement avec et sans capuchon, bande par bande, donne l'atténuation réelle ; si elle manque dans les graves seulement, le ruban fuit.
 
-**Entrer et sortir le micro.** La capsule entière sort par la bouche comme le micro aujourd'hui. Le micro, lui, glisse dans le dos avec 0,4 mm de jeu par côté et en dépasse de 5 mm une fois le couvercle ôté, mais il faut décoller le ruban et en remettre à chaque recharge : acceptable pour trois prises, pas pour l'usage quotidien. Le produit demandera une ouverture à joint réutilisable. Micro sans son clip, son aimant amovible ni sa façade : il reste 1,3 mm de profondeur libre.
+**Boucher les trous au doigt, hors de l'appareil : utile pour une seule question.** Si la voix devient très faible, le son n'entre que par là et le capuchon a un sens. Le doigt ne prédit pas la baisse : la chair est souple et laisse passer une partie des graves (3 à 25 dB de baisse selon sa raideur et le volume derrière les trous, ordre de grandeur), et hors de l'appareil le micro ne sature pas.
 
-**Aimant : utile, pas nécessaire pour l'essai** (Clément, 22 décembre : poser simplement la boîte au fond). La mousse du fond entoure les 20 mm du bas de la capsule, et le corps rigide l'arrête après 3 mm vers l'avant et 2 mm de chaque côté (contrôlé dans la CAO). Le ruban, lui, doit faire le tour complet du joint : deux morceaux laisseraient une fuite, et les graves repasseraient.
+**Anti-bruit du DJI.** Il traite le son après le micro : il ne peut pas rendre ce que la saturation a détruit. Une fois la pression baissée, il peut aider ou au contraire prendre une voix faible pour du bruit, d'où la quatrième prise.
+
+Non vérifié : la raideur réelle du toit, l'étanchéité du ruban, les cotes du boîtier (arrondi de 8 mm, corps de 27,4 mm, premier bouton à 7,6 mm du haut : relevées sur le dessin du manuel, à 0,5 mm près) et l'absence d'autre entrée de son. Si le capuchon marche, le produit peut le clipser dans les deux trous de la bonnette, avec un joint souple à la place du ruban.
 
 **Régler le gain à la place ? Peu probable que ça suffise, pas exclu.** Manuel DJI Mic Mini 2 v1.0 (avril 2026) : la molette du récepteur règle le volume du récepteur, donc après l'émetteur où le son est déjà écrêté ; en Bluetooth direct, l'émetteur se relie à l'application DJI Mimo pour « ajuster des paramètres », sans dire si le gain en fait partie ; deux appuis sur le bouton marche activent ou coupent la réduction de bruit (voyant jaune = active), et la FAQ DJI la donne bloquée au niveau fort et sans coupe-bas dans ce mode. Le volume d'entrée du Mac agit encore plus tard. Le plafond mesuré tombe vers 115 à 119 dB SPL si la voix à l'air libre valait 88 à 92 dB au micro (hypothèse) : c'est la limite acoustique annoncée par DJI (120 dB), et le modèle en prévoit 136 dans la chambre. Un gain réglable ne sauverait donc la prise que si l'écrêtage est électronique. Contrôle gratuit : regarder dans Mimo si un gain existe, le mettre au minimum, refaire la prise à voix normale.
 
