@@ -75,6 +75,9 @@ def main():
     """Pieces de cad/capsule_essai.py : la baisse reelle est entre les deux colonnes."""
     boxed = lambda clamped: sum(plate_compliance(29.4, 28.9, t, clamped)[0] for t in (1.4, 1.6))  # face et dos
     rows = [("capuchon, toit de %.1f mm" % t, lambda k, t=t: plate_compliance(21, 12, t, k)[0], 1.1) for t in (0.6, 1.0)] + [("boite, face et dos", boxed, 1.81)]
+    # support final (cad/support_micro.py) : membrane de 20 x 12 x 0.6, et flancs du joint de neoprene (2.1 mm de large, 1.1 de
+    # haut, 68 de tour, module suppose de 0.6 ou 0.2 MPa) qui cedent aussi
+    rows.append(("support d'un bloc", lambda k: plate_compliance(20, 12, 0.6, k)[0] + 2.1e-3 * 1.1e-3 * 68e-3 / (0.6e6 if k else 0.2e6), 2.72))
     print("piece | bords encastres | bords articules | fuite qui annule tout a 90 Hz")
     for name, compliance, pocket in rows:
         c, cs = compliance(True), compliance(False)

@@ -1,0 +1,21 @@
+{
+ "g": 7.8,
+ "mm": [
+  32.5,
+  14.7,
+  54.4
+ ],
+ "micro_en_place_mm3": 0.053,
+ "butees_a_0_15_mm_plus_haut_mm3": 1.59,
+ "poche_cm3": 2.72,
+ "anneau_mm": [
+  26.1,
+  11.4,
+  2.1
+ ],
+ "anneau_serre_pct": 27,
+ "cale_serree_pct": 27,
+ "cale_a_l_entree_pct": 53,
+ "entree_du_micro_mm3": 0,
+ "neoprene_hors_de_sa_place_mm3": 0.2
+}

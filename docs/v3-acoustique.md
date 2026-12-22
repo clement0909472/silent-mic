@@ -102,6 +102,19 @@ La baisse réelle est entre les deux colonnes ; il en faut 20 à 30. Le petit to
 
 **Montage.** Régler l'anti-bruit d'abord : le voyant sera caché (deux appuis courts sur le bouton marche, voyant jaune = actif). Enfoncer le capuchon jusqu'à la butée ; s'il force dans l'épaisseur, retirer la façade aimantée du micro. Un tour complet de ruban de 10 à 12 mm sur le bas du capuchon et le boîtier, sans pli, arrêté juste avant les boutons. Glisser l'étrier par-dessous, fenêtre côté boutons, jusqu'aux deux clics ; pour l'ouvrir, écarter les deux languettes du haut. Pas de bonnette. Contrôle d'étanchéité avant montage : le capuchon posé sur la paume et aspiré doit coller à la peau.
 
+**Support final, d'un seul bloc, en PLA (22 décembre, `cad/support_micro.py`).** Clément veut la version finale tout de suite, sans acheter de PETG, pour une pièce manipulée chaque jour : il n'a pas de boîtier de charge et allume le micro par un appui de 2 à 3 secondes. Rien n'y plie : le néoprène adhésif de 1,5 mm qu'il a déjà fait le ressort et l'étanchéité, plus de ruban ni de pièce à clipser.
+
+![Support d'un seul bloc](img/v3-support-micro.png)
+
+- **Geste** : pincer le micro par ses deux faces, le poser sur la cale (4,5 mm de néoprène), l'enfoncer de 1,2 mm, le glisser droit jusqu'au ras du dos, relâcher. Il remonte derrière une lèvre de 1,1 mm, contre une butée dure, et presse l'anneau autour des dix trous. L'anneau n'est jamais frotté. Pour le ressortir, enfoncer et tirer. Une entrée en basculant, comme une pile, a été simulée et écartée : le micro est trop épais (13,5 mm) pour pivoter dans un cadre de 27,5 mm.
+- **Boutons** : le flanc est ouvert, on les presse directement.
+- **Son** : poche de 2,7 cm³, membrane de 20 × 12 × 0,6 mm imprimée contre le plateau. Baisse calculée de 25 à 36 dB, flancs du joint compris. Une butée dure est nécessaire : tenu par la mousse seule, le micro ferait piston et ne gagnerait que 17 dB environ.
+- **Contrôles** (`support_micro.py`, `fit`) : entrée du micro sans toucher le plastique, sortie par la bouche libre, deux doigts d'adulte sans contact rigide. Dans le corps client : 2,8 mm de la coque, 5,1 mm du bloc avant, micro à sa place nominale. Dans la v17, les nervures du fond le remontent de 4,2 mm : l'aimant y prend moins bien.
+- **Impression** : `print/support-micro.3mf`, façade contre le plateau, sans support, 27 min, 8 g, avec le gabarit du néoprène. Le montant derrière les boutons est un pont.
+- **Néoprène** : suivre le gabarit au cutter trois fois ; un anneau collé dans la gorge du haut, les trois chutes centrales empilées dans le logement du bas (un bout de ruban lisse dessus aide le micro à glisser).
+
+Non vérifié : force réelle du néoprène (l'effort pour enfoncer le micro et la pression sur l'anneau en dépendent), sa tenue dans le temps, l'étanchéité de l'anneau, le geste en main.
+
 **Essai.** Mêmes phrases que le 21 décembre : chuchoté, voix basse, voix normale, anti-bruit coupé, puis voix normale anti-bruit actif. La différence de niveau du chuchotement avec et sans capuchon, bande par bande, donne l'atténuation réelle ; si elle manque dans les graves seulement, le ruban fuit.
 
 **Boucher les trous au doigt, hors de l'appareil : utile pour une seule question.** Si la voix devient très faible, le son n'entre que par là et le capuchon a un sens. Le doigt ne prédit pas la baisse : la chair est souple et laisse passer une partie des graves (3 à 25 dB de baisse selon sa raideur et le volume derrière les trous, ordre de grandeur), et hors de l'appareil le micro ne sature pas.
