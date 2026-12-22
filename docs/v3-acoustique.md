@@ -83,13 +83,13 @@ La surpression et le plafond suffisent donc à reproduire la panne, niveau par n
 |---|---|---|---|
 | **Capuchon, toit de 0,6 mm** (un trou dans la poignée) | 41 dB | 28 dB | trou de 0,10 mm |
 | Capuchon, toit de 1,0 mm (deux trous) | 54 dB | 41 dB | 0,07 mm |
-| Boîte, face de 1,4 mm et dos de 1,6 mm | 28 dB | 17 dB | 0,16 mm |
+| Boîte v2, face de 2,4 mm et dos de 2,0 mm (v1 : 1,4 et 1,6 mm, 28 et 17 dB, jamais imprimée) | 38 dB | 25 dB | 0,12 mm |
 
 La baisse réelle est entre les deux colonnes ; il en faut 20 à 30. Le petit toit résonne plus haut que la grande face (3,1 à 6,9 kHz contre 2,4 à 4,3 kHz), il colore donc moins la voix. En échange, sa poche est plus petite et supporte moins de fuite.
 
 ![Capuchon et boîte d'essai](img/v3-capuchon-essai.png)
 
-**Pièces** (`cad/capsule_essai.py`, pleines, sans support). `print/essai-capuchon.3mf` : les deux capuchons et l'étrier, 40 min, 13 g (le remplissage ne change presque rien, les murs sont déjà pleins). `print/essai-boite.3mf` : la boîte en deux coques bord à bord, 18 min, 7 g, à n'imprimer que si le capuchon ne suffit pas. Contrôles dans le corps v17 (`fit`) : capuchon et étrier passent à 1,1 mm du capot, à 0,36 mm de la plaque, et compriment la mousse du fond de 0,4 cm³ sans découpe ; pouce et index d'adulte simulés prennent le bloc et sortent le micro sans rien toucher. La boîte comprime la mousse du fond (1,4 cm³), sans découpe. Toit imprimé en pont de 12 mm : couverture relue dans le G-code, 96 % sur la couche de pont puis 100 % sur chacune des suivantes.
+**Pièces** (`cad/capsule_essai.py`, pleines, sans support). `print/essai-capuchon.3mf` : les deux capuchons et l'étrier, 40 min, 13 g (le remplissage ne change presque rien, les murs sont déjà pleins). `print/essai-boite.3mf` : la boîte en deux coques bord à bord, 20 min, 9 g, épaissie le 22 décembre après l'échec du capuchon et du scotch. Contrôles dans le corps v17 (`fit`) : capuchon et étrier passent à 1,1 mm du capot, à 0,36 mm de la plaque, et compriment la mousse du fond de 0,4 cm³ sans découpe ; pouce et index d'adulte simulés prennent le bloc et sortent le micro sans rien toucher. La boîte v2 passe à 3,4 mm du capot et 0,2 mm de la coque (0,4 mm dans le corps client), et comprime la mousse du fond (2,0 cm³, 0,2 dans le corps client), sans découpe. Toit imprimé en pont de 12 mm : couverture relue dans le G-code, 96 % sur la couche de pont puis 100 % sur chacune des suivantes.
 
 **Dans la variante client aussi** (contrôle du 22 décembre, `SILENT_MIC_VARIANT=client ... fit`) : mêmes pièces, 3 mm de jeu au bloc avant et à la coque, sortie par la bouche libre, doigts compris. Le capuchon ne demande donc aucune modification du corps client.
 
@@ -143,9 +143,21 @@ Avec les 28 dB calculés, les crêtes seraient tombées une dizaine de dB sous l
 | Sortie d'air trop petite | non : la pression vient des graves dans un petit volume fermé | sortie ×2 : 139 dB SPL au lieu de 137, isolation 20 dB(A) au lieu de 26 |
 | Forme, caisse de résonance | non pour la forme (onde de 3,4 m à 100 Hz, extinction de 25 ms mesurée), oui pour le volume | volume ×2 : 130 dB SPL, isolation 32 dB(A) |
 | Micro inadapté | cause la plus probable : 120 dB SPL au plus pour le DJI Mic Mini 2 | DJI Mic 3 : 126 dB à 1 % de distorsion, 130 à 10 %, et gain, coupe-bas et anti-bruit réglables en Bluetooth direct avec un téléphone (fiche et FAQ DJI) ; RØDE Wireless Micro : 135 dB, avec récepteur (fiche RØDE) |
-| Micro mal isolé | ouvert : le scotch ne fermait que la grille | boîte complète déjà dessinée (`print/essai-boite.3mf`, 18 min), 17 à 28 dB |
+| Micro mal isolé | ouvert : le scotch ne fermait que la grille | boîte complète (`print/essai-boite.3mf`, 20 min), 25 à 38 dB |
 
 L'objectif est la voix basse, et elle est proche du but : 4 à 5 % des trames touchent le plafond contre 28 à 49 % en voix normale. Précédent : les masques de sténotypiste (Stenomask), micro dans une enceinte fermée sur la bouche, servent à la reconnaissance vocale ; le Steno SR Pro-1 a un volume de micro réglable. Avant la boîte ou l'achat, un essai départage : un son connu joué par le Mac à trois niveaux, DJI posé devant, avec puis sans scotch. Il dit si le DJI remonte seul son volume (alors isoler ne sert à rien) et si le son entre par le boîtier (alors la boîte a un sens).
+
+**Décision de Clément le 22 décembre : essayer la boîte fermée d'abord, et chercher un micro tolérant mais abordable (le DJI Mic 3 est trop cher).** Deux marchés : 1) MVP, être compris par un agent IA, prix le plus bas ; 2) plus tard, voix assez bonne pour des réunions sans bruit autour. Le DJI devant le Mac n'est plus un préalable.
+
+| Micro | Niveau maximal annoncé | Prix relevé | Verdict |
+| --- | --- | --- | --- |
+| BOYA mini 2, Hollyland LARK A1, DJI Mic Mini 2 | 120 dB SPL (LARK A1 : 128 dans un tableau du blog, 120 sur la fiche produit) | entrée de gamme | même plafond, rien à gagner seul |
+| Sennheiser XS Lav USB-C (filaire) | 110 dB | 57 € | pire |
+| Hollyland LARK MAX | 120 dB, 128 au gain minimum | 148 € le kit | trop cher |
+| RØDE Wireless Micro | 135 dB | 118 à 152 €, deux émetteurs et récepteur | tolérant, trop cher, récepteur requis |
+| Composant nu SPH8878LR5H-1 | 134 dB | environ 2 $ pièce, 9 $ sur carte SparkFun | piste du produit : exige notre propre électronique |
+
+Conséquence : si la boîte marche, elle rend utilisable n'importe quel micro à 120 dB, pour 9 g de plastique ; sinon, le composant nu est la voie abordable. Le logiciel ne remplace ni l'un ni l'autre : coupe-bas et égalisation n'ont rien rattrapé en voix normale (tableau du 21 décembre), ils aident seulement quand la prise ne sature pas (chuchoté : de 2 erreurs à 0).
 
 **Boucher les trous au doigt, hors de l'appareil : utile pour une seule question.** Si la voix devient très faible, le son n'entre que par là et le capuchon a un sens. Le doigt ne prédit pas la baisse : la chair est souple et laisse passer une partie des graves (3 à 25 dB de baisse selon sa raideur et le volume derrière les trous, ordre de grandeur), et hors de l'appareil le micro ne sature pas.
 

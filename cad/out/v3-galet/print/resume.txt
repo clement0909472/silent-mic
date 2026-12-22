@@ -14,6 +14,6 @@ temoin-diamant : 0h35, 13.70 g, blocs de support au controle=1, retranche : 35m 
 corps-capot-avant : 1h49, 56.20 g, blocs de support au controle=472, retranche : 1h 49m 17s
 corps-trappe : 0h29, 16.41 g, blocs de support au controle=0, retranche : 29m 14s
 corps-coque-arriere : 3h21, 110.13 g, blocs de support au controle=374, retranche : 3h 21m 35s
-essai-boite : 0h18, 7.25 g, blocs de support au controle=0, retranche : 18m 4s
 essai-capuchon : 0h40, 13.44 g, blocs de support au controle=74, retranche : 40m 18s
 support-micro : 0h26, 8.15 g, blocs de support au controle=126, retranche : 26m 58s
+essai-boite : 0h20, 9.11 g, blocs de support au controle=0, retranche : 20m 49s

@@ -61,7 +61,7 @@ WINDOW, SCOOP, RAIL = 0.8, 7.5, 2.4
 
 # boite
 CAV_X, CAV_Z, CAV_R, DEPTH = 29.4, 28.9, 7.0, MIC_T + 0.8
-WALL, BACK, FACE, SPLIT, BEVEL = 1.6, 1.6, 1.4, 7.0, 1.5
+WALL, BACK, FACE, SPLIT, BEVEL = 1.6, 2.0, 2.4, 7.0, 1.5
 
 
 def plate(w, h, r, z0, z1):
