@@ -19,7 +19,7 @@
   "cote_boutons": {
    "ouverture_N": 6.5,
    "contrainte_a_l_ouverture_MPa": 33,
-   "traction_avant_decrochage_N": 29
+   "traction_avant_decrochage_N": 28
   },
   "cote_plein": {
    "ouverture_N": 4.9,

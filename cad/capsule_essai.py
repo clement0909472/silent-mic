@@ -158,7 +158,7 @@ def strap():
     # fenetre des boutons, au fond d'un creux : on les presse etrier ferme ; deux longerons rendent au bras sa raideur
     z0, z1 = BUTTONS[0] - 0.8, BUTTONS[1] + 0.8
     xo = xb + RAIL
-    rail = cq.Workplane("XZ", origin=(0, Y_FRONT, 0)).polyline([(-xb - 1, z0 - 4.5), (-xb - ARM, z0 - 3.5), (-xo, z0 - 1.5), (-xo, -7.5), (-xb - 1, -7.5)]).close().extrude(Y_FRONT - Y_BACK)
+    rail = cq.Workplane("XZ", origin=(0, Y_FRONT, 0)).polyline([(-xb + 0.2, z0 - 1.6), (-xb - 0.7, z0 - 1.6), (-xo, z0 + 0.9), (-xo, -7.5), (-xb - 0.5, -7.5), (-xb - 0.5, z0)]).close().extrude(Y_FRONT - Y_BACK)
     upper = cq.Workplane("XZ", origin=(0, Y_FRONT, 0)).polyline([(-xb - 1, -7.6), (-xo, -7.6), (-xc - ARM, -4.6), (-xc - 0.5, -4.6), (-xc - 0.5, -5.8)]).close().extrude(Y_FRONT - Y_BACK)
     body = body.union(rail).union(upper)
     dish = cq.Workplane("XY", origin=(0, 0, z0)).center(-(xb + WINDOW + (SCOOP ** 2 - 16) ** 0.5), 0).circle(SCOOP).extrude(z1 - z0)
